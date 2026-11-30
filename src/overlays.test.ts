@@ -10,6 +10,7 @@ import { rectAnchor } from "./floating";
 afterEach(() => {
   document.body.innerHTML = "";
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 function popoverHost() {
@@ -53,6 +54,34 @@ describe("Popover", () => {
     w.unmount();
   });
 
+
+  it("places itself again when its content changes size while open", async () => {
+    const seen: { onResize: (() => void) | null } = { onResize: null };
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(cb: () => void) { seen.onResize = cb; }
+      observe(): void { /* the test calls back by hand */ }
+      disconnect(): void { seen.onResize = null; }
+    });
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => { cb(0); return 1; });
+    vi.stubGlobal("cancelAnimationFrame", () => undefined);
+    const w = mount(Popover, {
+      attachTo: document.body,
+      props: { open: true, placement: "bottom-end", anchor: rectAnchor({ left: 600, top: 20, width: 32, height: 32 }), autofocus: false },
+      slots: { default: () => h("div", "loading") },
+    });
+    await nextTick();
+    await nextTick();
+    const panel = document.querySelector<HTMLElement>(".wp-popover");
+    // Measured empty (jsdom has no layout): its right edge sits at the trigger's.
+    expect(panel?.style.left).toBe("632px");
+    // The content arrives and the panel grows to 400px wide.
+    if (panel) Object.defineProperty(panel, "offsetWidth", { configurable: true, value: 400 });
+    seen.onResize?.();
+    await nextTick();
+    expect(panel?.style.left).toBe("232px");
+    w.unmount();
+    expect(seen.onResize).toBeNull();
+  });
 
   it("opens from the trigger, focuses the first control and wires aria", async () => {
     const w = mount(popoverHost(), { attachTo: document.body });
