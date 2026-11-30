@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bandSpans, evenDots, guideLine, insideCircle, nearGuide, nearestStop, ratioName, stepDots } from "../xy-pad";
+import { bandSpans, dotGap, evenDots, guideLine, insideCircle, nearGuide, nearPoint, nearestStop, ratioName, snapReach, stepDots } from "../xy-pad";
 
 describe("xy-pad helpers", () => {
   it("stepDots puts one dot per step inside the range, or spreads them on steps", () => {
@@ -53,5 +53,19 @@ describe("xy-pad helpers", () => {
     expect(nearGuide(1024, 600, [1, 0.5625], 0, 2048, 0, 2048)).toEqual({ x: expect.closeTo(1034, 0), ratio: 0.5625 });
     expect(nearGuide(1024, 1408, [1, 0.5625], 0, 2048, 0, 2048)).toBeNull();
     expect(nearGuide(1, 1, [1], 0, 0, 0, 1)).toBeNull();
+  });
+
+  it("dotGap and snapReach shrink the snap with dense dots", () => {
+    expect(dotGap([], 0, 10)).toBe(100);
+    expect(dotGap([2, 5], 0, 10)).toBe(20);
+    expect(snapReach(100)).toBe(3);
+    expect(snapReach(2)).toBeCloseTo(0.8);
+  });
+
+  it("nearPoint finds the nearest marked point within reach, inside the range", () => {
+    const pts = [{ x: 10, y: 10 }, { x: 12, y: 12, label: "b" }, { x: 200, y: 0 }];
+    expect(nearPoint(11.5, 11.5, pts, 0, 100, 0, 100, 3)).toEqual({ x: 12, y: 12, label: "b" });
+    expect(nearPoint(50, 50, pts, 0, 100, 0, 100, 3)).toBeNull();
+    expect(nearPoint(100, 0, pts, 0, 100, 0, 100, 50)).toBeNull();
   });
 });
