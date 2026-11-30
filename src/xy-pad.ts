@@ -63,6 +63,49 @@ export function nearestStop(v: number, stops: readonly number[], min: number, ma
   return best;
 }
 
+/** The smallest gap (percent of the axis) between neighbouring dots and the
+ *  ends; 100 without dots. Dense dots shrink and pull the snaps in with it. */
+export function dotGap(stops: readonly number[], min: number, max: number): number {
+  if (!(max > min) || !stops.length) return 100;
+  const all = [min, ...stops, max].sort((a, b) => a - b);
+  let gap = 100;
+  for (let i = 1; i < all.length; i++) {
+    const d = (((all[i] ?? 0) - (all[i - 1] ?? 0)) / (max - min)) * 100;
+    if (d > 1e-9 && d < gap) gap = d;
+  }
+  return gap;
+}
+
+/** How near (percent of the pad) a drag must come to a guide line or a
+ *  marked point to land on it: 3% on an open pad, under half the dot gap on
+ *  a dense one, so a dot next to a line can still be picked. */
+export function snapReach(gap: number): number {
+  return Math.min(3, gap * 0.4);
+}
+
+/** A marked spot on the pad (a common picture size), in values. */
+export interface PadPoint {
+  x: number;
+  y: number;
+  label?: string | undefined;
+}
+
+/** The marked point within `reach` percent of (px, py), nearest first; null when none. */
+export function nearPoint(
+  px: number, py: number, points: readonly PadPoint[],
+  xMin: number, xMax: number, yMin: number, yMax: number, reach: number,
+): PadPoint | null {
+  if (!(xMax > xMin) || !(yMax > yMin)) return null;
+  let best: PadPoint | null = null;
+  let bestD = Infinity;
+  for (const p of points) {
+    if (p.x < xMin || p.x > xMax || p.y < yMin || p.y > yMax) continue;
+    const d = Math.hypot(((p.x - xMin) / (xMax - xMin)) * 100 - px, ((p.y - yMin) / (yMax - yMin)) * 100 - py);
+    if (d <= reach && d < bestD) { best = p; bestD = d; }
+  }
+  return best;
+}
+
 /** Each band as a stretch of the axis in percent, clipped to the range. */
 export function bandSpans(bands: readonly PadBand[], min: number, max: number): { from: number; to: number; label: string }[] {
   if (!(max > min)) return [];
