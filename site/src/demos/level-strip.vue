@@ -11,8 +11,8 @@ const ALL: Record<L, LevelOption<L>> = {
   low: { value: "low", label: "Low", hint: "A quick think before it answers." },
   medium: { value: "medium", label: "Medium", short: "Med", hint: "Thinks it through." },
   high: { value: "high", label: "High", hint: "Takes its time on hard asks." },
-  xhigh: { value: "xhigh", label: "Extra high", short: "XHigh", glow: true, hint: "Thinks at length." },
-  max: { value: "max", label: "Max", glow: true, hint: "Everything it has. Slowest." },
+  xhigh: { value: "xhigh", label: "Extra high", short: "XHigh", hint: "Thinks at length." },
+  max: { value: "max", label: "Max", hint: "Everything it has. Slowest." },
 };
 
 /** A model's levels, the thinking ones graded 0..1 in order. */

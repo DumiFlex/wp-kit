@@ -2,11 +2,12 @@
 /**
  * LevelStrip: one of a few graded levels (how hard the AI thinks: Auto,
  * Off, Low … Max), each a cell with its LevelMark and a short name. The
- * highlight springs across to the chosen cell and takes on the level's
- * strength (pale for the light levels, full accent with a glow for the
- * top), and a line under the strip says what the chosen level means.
- * Works with 2 to 8 levels: past six the marks shrink so the names still
- * fit. Works on the canvas and in the manager.
+ * highlight springs across to the chosen cell, whose mark draws its links
+ * in and runs sparks along them; every cell is the same size and nothing
+ * glows, the marks alone say how strong a level is. A line under the strip
+ * says what the chosen level means. Works with 2 to 8 levels: past six the
+ * marks shrink a little so the names still fit. Works on the canvas and in
+ * the manager.
  *
  *   <LevelStrip v-model="level" :levels="[
  *     { value: 'off', label: 'Off', kind: 'off', hint: 'Answers straight away.' },
@@ -30,8 +31,6 @@ export interface LevelOption<V extends string = string> {
   kind?: "auto" | "off" | "level" | undefined;
   /** 0 (lightest) to 1 (strongest), for a `level`. */
   strength?: number | undefined;
-  /** A soft halo on the mark (Extra high, Max). */
-  glow?: boolean | undefined;
   disabled?: boolean | undefined;
 }
 
@@ -51,14 +50,12 @@ const rootEl = ref<HTMLElement | null>(null);
 
 const at = computed(() => Math.max(0, props.levels.findIndex((l) => l.value === props.modelValue)));
 const current = computed(() => props.levels[at.value]);
-/** How strong the chosen level looks: none (auto/off), low, mid or top. */
+/** "none" while Auto or Off is chosen (a neutral highlight), else "level". */
 const tier = computed(() => {
   const c = current.value;
-  if (!c || c.kind === "auto" || c.kind === "off") return "none";
-  const s = c.strength ?? 0.5;
-  return s < 0.34 ? "low" : s < 0.67 ? "mid" : "top";
+  return !c || c.kind === "auto" || c.kind === "off" ? "none" : "level";
 });
-const markSize = computed(() => (props.levels.length > 6 ? 16 : 20));
+const markSize = computed(() => (props.levels.length > 6 ? 20 : 24));
 
 function pick(v: T): void {
   if (props.disabled) return;
@@ -124,9 +121,9 @@ function tabStop(v: T): boolean {
         <LevelMark
           :kind="l.kind ?? 'level'"
           :strength="l.strength ?? 0.5"
-          :glow="l.glow && l.value === modelValue"
           :size="markSize"
-          :still="l.value !== modelValue"
+          :active="l.value === modelValue"
+          :still="disabled"
         />
         <span class="wp-level-strip__name">{{ l.short ?? l.label }}</span>
       </button>
@@ -159,11 +156,9 @@ function tabStop(v: T): boolean {
   border-radius: min(6px, var(--wp-radius-cap, 999px));
   background: var(--wp-bg-4);
   box-shadow: inset 0 0 0 1px var(--wp-border-strong);
-  transition: left 320ms cubic-bezier(0.2, 0.9, 0.3, 1.25), background 260ms ease, box-shadow 260ms ease;
+  transition: left 320ms cubic-bezier(0.2, 0.9, 0.3, 1.25), background 220ms ease, box-shadow 220ms ease;
 }
-.wp-level-strip[data-tier="low"] .wp-level-strip__glide { background: color-mix(in srgb, var(--wp-accent) 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wp-accent) 40%, transparent); }
-.wp-level-strip[data-tier="mid"] .wp-level-strip__glide { background: color-mix(in srgb, var(--wp-accent-600) 72%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--wp-accent-400) 40%, transparent); }
-.wp-level-strip[data-tier="top"] .wp-level-strip__glide { background: var(--wp-accent-600); box-shadow: 0 0 14px var(--wp-accent-glow); }
+.wp-level-strip[data-tier="level"] .wp-level-strip__glide { background: color-mix(in srgb, var(--wp-accent) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wp-accent) 45%, transparent); }
 .wp-level-strip__cell {
   position: relative;
   display: flex;
@@ -183,8 +178,7 @@ function tabStop(v: T): boolean {
 }
 .wp-level-strip__cell:hover:not(:disabled):not([data-on]) { color: var(--wp-text); }
 .wp-level-strip__cell[data-on] { color: var(--wp-text); }
-.wp-level-strip[data-tier="mid"] .wp-level-strip__cell[data-on],
-.wp-level-strip[data-tier="top"] .wp-level-strip__cell[data-on] { color: var(--wp-on-accent); --wp-level-spark: var(--wp-on-accent); }
+.wp-level-strip[data-tier="level"] .wp-level-strip__cell[data-on] { color: var(--wp-accent-text); }
 .wp-level-strip__cell:focus-visible { outline: 2px solid var(--wp-border-focus); outline-offset: 1px; }
 .wp-level-strip__cell:disabled { opacity: 0.45; cursor: not-allowed; }
 .wp-level-strip__name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

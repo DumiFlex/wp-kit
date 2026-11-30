@@ -220,7 +220,7 @@ export const KIT_ENTRIES: KitEntry[] = [
   },
   {
     id: "level-strip", name: "LevelStrip", group: "choice", file: "src/LevelStrip.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
-    use: "Pick one of a few graded levels (the AI's thinking: Auto, Off, Low … Max). Each cell shows a LevelMark and a short name; the highlight springs to the chosen cell and grows from pale to full accent with a glow as the level gets stronger, and a line under the strip says what the chosen level means. Takes 2 to 8 levels; past six the marks shrink so the names fit. One Tab stop, the arrows move and choose.",
+    use: "Pick one of a few graded levels (the AI's thinking: Auto, Off, Low … Max). Each cell shows a LevelMark and a short name; the highlight springs to the chosen cell, whose mark draws its links in and runs sparks along them, and a line under the strip says what the chosen level means. Every cell is the same size and nothing glows: the marks say how strong a level is. Takes 2 to 8 levels; past six the marks shrink a little so the names fit. One Tab stop, the arrows move and choose.",
     instead: "A select of levels, or a Segmented control whose options all look alike however strong they are.",
   },
   {
@@ -391,7 +391,7 @@ export const KIT_ENTRIES: KitEntry[] = [
   },
   {
     id: "level-mark", name: "LevelMark", group: "feedback", file: "src/LevelMark.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
-    use: "A small mark for how hard something works: the logo's orbit with one to three sparks that circle faster the stronger the level is (strength 0..1), a ring with an A for auto, a dashed ring for off, and a soft halo with glow for the very top. LevelStrip draws one per cell; put one in a chip or button to show the chosen level. still stops the sparks; reduced motion stops them too.",
+    use: "A small mark for how hard something works, drawn as a tiny neural net (two points in, three in the middle, two out) that keeps its size at every level: the lightest level is one path straight through, and a stronger one (strength 0..1) wires up more links until every point reaches the next layer. Off is the points alone, auto the one path dashed. Its links draw in when the level changes, and active runs small sparks along them. LevelStrip draws one per cell; put one in a chip or button to show the chosen level. still, or reduced motion, keeps it still.",
     instead: "A lightbulb icon or a row of dots for a thinking level.",
   },
   {
