@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.24.0](https://github.com/DumiFlex/wp-kit/compare/v0.23.0...v0.24.0) (2026-11-30)
+
+
+### Features
+
+* **xypad:** marked points, smaller dots and closer snaps when dense, 1.5px lines ([#199](https://github.com/DumiFlex/wp-kit/issues/199)) ([2b8d779](https://github.com/DumiFlex/wp-kit/commit/2b8d77918b992f45898723ab5c04b57b5440032d))
+
 ## [0.23.0](https://github.com/DumiFlex/wp-kit/compare/v0.22.0...v0.23.0) (2026-11-25)
 
 
