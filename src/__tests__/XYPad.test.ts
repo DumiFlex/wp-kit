@@ -109,6 +109,31 @@ describe("XYPad", () => {
     expect(w.props("modelValue")).toEqual([1024, 1408]);
   });
 
+  it("dense dots pull the guide snap in, so a dot beside a line can be picked", async () => {
+    // 1:1 guide on 0..64 with a dot on every step: dots 1.5% apart.
+    const dots = Array.from({ length: 63 }, (_, i) => i + 1);
+    const w = bound(XYPad, { modelValue: [0, 0], xMin: 0, xMax: 64, xStep: 1, yMin: 0, yMax: 64, yStep: 1, variant: "size", guides: [1], xDots: dots, yDots: dots, snapDots: true });
+    box(w.element);
+    // Aim at 32 × 31: one dot off the line. It used to land on 32 × 32.
+    await point(w.element, "pointerdown", { clientX: 50, clientY: 100 - (31 / 64) * 100 });
+    expect(w.props("modelValue")).toEqual([32, 31]);
+    expect(w.element.style.getPropertyValue("--_gx")).toBe(String(1 / 64));
+  });
+
+  it("marks points, lands a drag near one on it, and names it in the readout", async () => {
+    const w = bound(XYPad, {
+      modelValue: [0, 0], xMin: 0, xMax: 2048, xStep: 64, yMin: 0, yMax: 2048, yStep: 64, variant: "size", guides: [],
+      points: [{ x: 1920, y: 1080, label: "1080p" }, { x: 4000, y: 4000 }],
+    });
+    box(w.element);
+    // Only the point inside the range is drawn.
+    expect(w.findAll(".wp-xypad__mark-pt")).toHaveLength(1);
+    await point(w.element, "pointerdown", { clientX: (1910 / 2048) * 100, clientY: 100 - (1090 / 2048) * 100 });
+    expect(w.props("modelValue")).toEqual([1920, 1080]);
+    expect(w.find(".wp-xypad__readout").text()).toBe("1920 × 1080 · 1080p");
+    expect(w.find(".wp-xypad__mark-pt").attributes("data-on")).toBe("true");
+  });
+
   it("stick keeps the point inside its circle; size draws guides and a readout", async () => {
     const w = bound(XYPad, { modelValue: [0, 0], xMin: -1, xMax: 1, xStep: 0.01, yMin: -1, yMax: 1, yStep: 0.01, variant: "stick", grid: 0 });
     box(w.element);

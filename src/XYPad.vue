@@ -19,7 +19,9 @@
  * draws over the pad; it gets the pad's percentages as `xPct` / `yPct`.
  * `fine-step` + Shift drags finer, like Slider; Ctrl (or ⌘) drags free of every
  * snap (fine step, no dots, no guide lines). With the size variant a drag near
- * a guide line lands on it (`snap-guides`, on by default). `ring` (0..1) draws a ring
+ * a guide line lands on it (`snap-guides`, on by default), and `points` mark
+ * spots (common sizes) a drag lands on. Dense dots draw smaller and pull every
+ * snap's reach in, so a dot beside a line stays reachable. `ring` (0..1) draws a ring
  * round the point that grows with it: a third number (a depth, a Z) shown
  * on the pad, set by a Slider beside it.
  *
@@ -30,7 +32,7 @@
  */
 import { computed, ref } from "vue";
 import { keyStep, percentOf, snap } from "./slider-math";
-import { bandSpans, evenDots, guideLine, insideCircle, nearGuide, nearestStop, ratioName, type PadBand } from "./xy-pad";
+import { bandSpans, dotGap, evenDots, guideLine, insideCircle, nearGuide, nearPoint, nearestStop, ratioName, snapReach, type PadBand, type PadPoint } from "./xy-pad";
 
 const props = withDefaults(defineProps<{
   modelValue: [number, number];
@@ -67,6 +69,9 @@ const props = withDefaults(defineProps<{
   guides?: readonly number[] | undefined;
   /** Size variant: a drag near a guide line lands on it (that exact ratio). */
   snapGuides?: boolean | undefined;
+  /** Marked spots (common picture sizes): a bigger dot each, a drag near one
+   *  lands on it, and the size readout names the one the point is on. */
+  points?: readonly PadPoint[] | undefined;
   /** Labelled stretches of X (stripes with their word under them). */
   xBands?: readonly PadBand[] | undefined;
   /** Labelled stretches of Y (stripes with their word beside them). */
@@ -94,14 +99,27 @@ const sized = computed(() => props.variant === "size");
 const xStops = computed(() => props.xDots ? [...props.xDots] : evenDots(props.xMin, props.xMax, props.grid));
 const yStops = computed(() => props.yDots ? [...props.yDots] : evenDots(props.yMin, props.yMax, props.grid));
 
-const x = computed(() => snap(props.modelValue[0], props.xMin, props.xMax, props.fineStep ?? props.xStep));
-const y = computed(() => snap(props.modelValue[1], props.yMin, props.yMax, props.fineStep ?? props.yStep));
+/** The marked point the value sits on: kept exact, off the step (1080 on a 64 step). */
+const onPoint = computed(() => props.points?.find((p) => p.x === props.modelValue[0] && p.y === props.modelValue[1]));
+const x = computed(() => onPoint.value?.x ?? snap(props.modelValue[0], props.xMin, props.xMax, props.fineStep ?? props.xStep));
+const y = computed(() => onPoint.value?.y ?? snap(props.modelValue[1], props.yMin, props.yMax, props.fineStep ?? props.yStep));
 const xPct = computed(() => percentOf(x.value, props.xMin, props.xMax));
 const yPct = computed(() => percentOf(y.value, props.yMin, props.yMax));
 
 const say = (v: number, axis: "x" | "y"): string => (props.format ? props.format(v, axis) : String(v));
 const valueText = computed(() => `${props.xLabel} ${say(x.value, "x")}, ${props.yLabel} ${say(y.value, "y")}`);
-const readout = computed(() => `${say(x.value, "x")} × ${say(y.value, "y")}`);
+const readout = computed(() => `${say(x.value, "x")} × ${say(y.value, "y")}${onPoint.value?.label ? ` · ${onPoint.value.label}` : ""}`);
+/** The closest dots, in percent of each axis (100 without dots). */
+const gapX = computed(() => dotGap(xStops.value, props.xMin, props.xMax));
+const gapY = computed(() => dotGap(yStops.value, props.yMin, props.yMax));
+const reach = computed(() => snapReach(Math.min(gapX.value, gapY.value)));
+/** Dot size from the gap on screen: `--_gx` / `--_gy` are fractions of the
+ *  pad's width and height, read against its own size (container units). */
+const dotVars = computed(() => ({ "--_gx": String(gapX.value / 100), "--_gy": String(gapY.value / 100), "--_r": String(stick.value ? 1 : props.ratio) }));
+const marks = computed(() => (props.points ?? []).flatMap((p) => {
+  if (p.x < props.xMin || p.x > props.xMax || p.y < props.yMin || p.y > props.yMax) return [];
+  return [{ key: `${p.x}x${p.y}`, l: percentOf(p.x, props.xMin, props.xMax), b: percentOf(p.y, props.yMin, props.yMax), on: p === onPoint.value }];
+}));
 const dots = computed(() => {
   const xs = xStops.value.map((v) => percentOf(v, props.xMin, props.xMax));
   const ys = yStops.value.map((v) => percentOf(v, props.yMin, props.yMax));
@@ -173,14 +191,28 @@ function fromPointer(ev: PointerEvent): [number, number] {
   }
   const nx = axisAt(tx, props.xMin, props.xMax, xs, xStops.value, loose);
   const ny = axisAt(ty, props.yMin, props.yMax, ys, yStops.value, loose);
-  if (!sized.value || !props.snapGuides || loose) return [nx, ny];
+  if (loose) return [nx, ny];
+  // A marked spot wins, then a guide line; with dense dots both reach less far.
+  const pt = props.points?.length
+    ? nearPoint(tx * 100, ty * 100, props.points, props.xMin, props.xMax, props.yMin, props.yMax, reach.value)
+    : null;
+  if (pt) return [pt.x, pt.y];
+  if (!sized.value || !props.snapGuides) return [nx, ny];
   const g = nearGuide(
     props.xMin + tx * (props.xMax - props.xMin), props.yMin + ty * (props.yMax - props.yMin),
-    props.guides, props.xMin, props.xMax, props.yMin, props.yMax,
+    props.guides, props.xMin, props.xMax, props.yMin, props.yMax, reach.value,
   );
   if (!g) return [nx, ny];
   const gx = snap(g.x, props.xMin, props.xMax, xs);
-  return [gx, snap(gx * g.ratio, props.yMin, props.yMax, ys)];
+  const gy = snap(gx * g.ratio, props.yMin, props.yMax, ys);
+  // On dots, the line only wins when its spot is nearer than the nearest dot.
+  if (props.snapDots) {
+    const away = (vx: number, vy: number): number => Math.hypot(
+      percentOf(vx, props.xMin, props.xMax) - tx * 100, percentOf(vy, props.yMin, props.yMax) - ty * 100,
+    );
+    if (away(nx, ny) <= away(gx, gy)) return [nx, ny];
+  }
+  return [gx, gy];
 }
 
 function onPointerDown(ev: PointerEvent): void {
@@ -261,7 +293,7 @@ function onKeydown(ev: KeyboardEvent): void {
     :data-variant="variant"
     :data-disabled="disabled || undefined"
     :data-dragging="dragging || undefined"
-    :style="{ aspectRatio: String(stick ? 1 : ratio) }"
+    :style="{ aspectRatio: String(stick ? 1 : ratio), ...dotVars }"
     @pointerdown="onPointerDown"
     @pointermove="onPointerMove"
     @pointerup="onPointerUp"
@@ -286,6 +318,10 @@ function onKeydown(ev: KeyboardEvent): void {
       ><span class="wp-xypad__band-label">{{ b.label }}</span></span>
     </div>
     <span v-for="(d, i) in dots" :key="i" class="wp-xypad__dot" :style="{ left: `${d.l}%`, bottom: `${d.b}%` }" aria-hidden="true" />
+    <span
+      v-for="m in marks" :key="m.key" class="wp-xypad__mark-pt" :data-on="m.on || undefined"
+      :style="{ left: `${m.l}%`, bottom: `${m.b}%` }" aria-hidden="true"
+    />
     <span v-if="area || sized" class="wp-xypad__area" :style="{ width: `${xPct}%`, height: `${yPct}%` }" aria-hidden="true" />
     <svg v-if="guideLines.length || stick" class="wp-xypad__svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <line
@@ -335,15 +371,26 @@ function onKeydown(ev: KeyboardEvent): void {
   --_thumb: 18px;
   --_halo: 6px;
   position: relative; width: 100%; box-sizing: border-box; overflow: hidden;
+  /* The pad is its own size container, so a dot can size itself to the gap. */
+  container-type: inline-size;
   background: var(--wp-bg-1); box-shadow: inset 0 0 0 1px var(--wp-border);
   border-radius: min(8px, var(--wp-radius-cap, 999px));
   cursor: crosshair; touch-action: none; user-select: none;
 }
 .wp-xypad[data-size="sm"] { --_thumb: 14px; --_halo: 4px; }
+/* 3px dots, smaller once they crowd: a quarter of the gap on screen, never
+   under 1.5px (`--_gx` / `--_gy`: the gap as a share of the width / height). */
 .wp-xypad__dot {
-  position: absolute; width: 3px; height: 3px; margin: 0 0 -1.5px -1.5px;
+  --_d: clamp(1.5px, min(calc(var(--_gx, 1) * 100cqw), calc(var(--_gy, 1) * 100cqw / var(--_r, 1))) / 4, 3px);
+  position: absolute; width: var(--_d); height: var(--_d); margin: 0 0 calc(var(--_d) / -2) calc(var(--_d) / -2);
   border-radius: min(50%, var(--wp-radius-cap, 999px)); background: var(--wp-border-strong); pointer-events: none;
 }
+/* A marked size: a ringed dot, filled while the point is on it. */
+.wp-xypad__mark-pt {
+  position: absolute; box-sizing: border-box; width: 7px; height: 7px; margin: 0 0 -3.5px -3.5px; pointer-events: none;
+  border: 1.5px solid var(--wp-text-muted); border-radius: min(50%, var(--wp-radius-cap, 999px)); background: var(--wp-bg-1);
+}
+.wp-xypad__mark-pt[data-on] { border-color: var(--wp-accent); background: var(--wp-accent); }
 .wp-xypad__area {
   position: absolute; left: 0; bottom: 0; pointer-events: none;
   background: color-mix(in srgb, var(--wp-accent) 16%, transparent);
@@ -377,8 +424,9 @@ function onKeydown(ev: KeyboardEvent): void {
 .wp-xypad__band--x { top: 0; bottom: 0; }
 .wp-xypad__band--y { left: 0; right: 0; }
 .wp-xypad__band[data-odd] { background: color-mix(in srgb, var(--wp-text) 4%, transparent); }
-.wp-xypad__band--x + .wp-xypad__band--x { border-left: 1px dashed var(--wp-border); }
-.wp-xypad__band--y + .wp-xypad__band--y { border-bottom: 1px dashed var(--wp-border); }
+/* 1.5px: a 1px border drops out in places at canvas zooms under 1. */
+.wp-xypad__band--x + .wp-xypad__band--x { border-left: 1.5px dashed var(--wp-border); }
+.wp-xypad__band--y + .wp-xypad__band--y { border-bottom: 1.5px dashed var(--wp-border); }
 .wp-xypad__band-label {
   position: absolute; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   font-size: 10px; line-height: 12px; color: var(--wp-text-muted);
@@ -387,12 +435,12 @@ function onKeydown(ev: KeyboardEvent): void {
 .wp-xypad__band--y .wp-xypad__band-label { left: 4px; top: 50%; transform: translateY(-50%); }
 .wp-xypad__band[data-on] .wp-xypad__band-label { color: var(--wp-accent); font-weight: 600; }
 .wp-xypad__over { position: absolute; inset: 0; pointer-events: none; }
-/* The cross lines are borders on empty boxes, not 1px-wide boxes: at canvas
-   zooms under 1 a box that thin rounds to no pixels in some places and the
-   line breaks up or vanishes, while a border keeps at least one pixel. */
+/* The cross lines are borders on empty boxes, not thin boxes, and 1.5px
+   wide: at canvas zooms under 1 a 1px line rounds to no pixels in some places
+   and breaks up or vanishes as the point moves. */
 .wp-xypad__line { position: absolute; pointer-events: none; box-sizing: content-box; --_line: color-mix(in srgb, var(--wp-accent) 35%, transparent); }
-.wp-xypad__line--v { top: 0; bottom: 0; width: 0; border-left: 1px solid var(--_line); margin-left: -0.5px; }
-.wp-xypad__line--h { left: 0; right: 0; height: 0; border-bottom: 1px solid var(--_line); margin-bottom: -0.5px; }
+.wp-xypad__line--v { top: 0; bottom: 0; width: 0; border-left: 1.5px solid var(--_line); margin-left: -0.75px; }
+.wp-xypad__line--h { left: 0; right: 0; height: 0; border-bottom: 1.5px solid var(--_line); margin-bottom: -0.75px; }
 .wp-xypad__ring {
   --_d: calc(var(--_thumb) + 6px + var(--_ring) * 4 * var(--_thumb));
   position: absolute; box-sizing: border-box; width: var(--_d); height: var(--_d);
