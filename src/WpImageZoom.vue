@@ -633,8 +633,7 @@ const at = (s: number): boolean => !isFit.value && Math.abs(view.value.scale - s
 .wp-imgzoom__stage:focus-visible { box-shadow: inset 0 0 0 2px var(--wp-border-focus); }
 .wp-imgzoom__stage.can-pan { cursor: grab; }
 .wp-imgzoom__stage.is-dragging { cursor: grabbing; }
-.wp-imgzoom__stage.is-prev { cursor: w-resize; }
-.wp-imgzoom__stage.is-next { cursor: e-resize; }
+.wp-imgzoom__stage:is(.is-prev, .is-next) { cursor: pointer; }
 .wp-imgzoom__edge {
   position: absolute;
   top: 50%;
@@ -647,6 +646,12 @@ const at = (s: number): boolean => !isFit.value && Math.abs(view.value.scale - s
 .wp-imgzoom__edge.is-prev { left: var(--wp-space-3); }
 .wp-imgzoom__edge.is-next { right: var(--wp-space-3); }
 .wp-imgzoom__edge :deep(.wp-btn) { color: white; border-radius: var(--wp-radius-cap, 999px); }
+/* A side click steps: the arrow on the hovered side lights up to say which
+ * way (a resize cursor read as "drag to resize"). */
+.wp-imgzoom__stage.is-prev .wp-imgzoom__edge.is-prev,
+.wp-imgzoom__stage.is-next .wp-imgzoom__edge.is-next { background: rgb(0 0 0 / 0.7); }
+.wp-imgzoom__stage.is-prev .wp-imgzoom__edge.is-prev :deep(.wp-btn),
+.wp-imgzoom__stage.is-next .wp-imgzoom__edge.is-next :deep(.wp-btn) { background: rgb(255 255 255 / 0.16); }
 .wp-imgzoom__img {
   position: absolute;
   top: 0;
