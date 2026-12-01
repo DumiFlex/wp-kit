@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.1](https://github.com/DumiFlex/wp-kit/compare/v0.27.0...v0.27.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **combobox:** no empty tick column until an option is picked ([#219](https://github.com/DumiFlex/wp-kit/issues/219)) ([66d2cf7](https://github.com/DumiFlex/wp-kit/commit/66d2cf7a472deef865257fe7eaeb46bb3f6f876a))
+* **image-zoom:** hand cursor and lit arrow for side clicks, not resize cursors ([#218](https://github.com/DumiFlex/wp-kit/issues/218)) ([8a4637c](https://github.com/DumiFlex/wp-kit/commit/8a4637c56dac61d0af15fe1485ff379703298859))
+
 ## [0.27.0](https://github.com/DumiFlex/wp-kit/compare/v0.26.0...v0.27.0) (2026-12-01)
 
 
