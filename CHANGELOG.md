@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.0](https://github.com/DumiFlex/wp-kit/compare/v0.26.0...v0.27.0) (2026-12-01)
+
+
+### Features
+
+* ProgressBar ring variant ([#213](https://github.com/DumiFlex/wp-kit/issues/213)) ([7e58970](https://github.com/DumiFlex/wp-kit/commit/7e5897020b22b33f12aeee20efccd98350bea177))
+* zones on OrbitPad and TrianglePad ([#212](https://github.com/DumiFlex/wp-kit/issues/212)) ([a048c17](https://github.com/DumiFlex/wp-kit/commit/a048c173dbbd8df5e494789264b96fae33d99e8c))
+
 ## [0.26.0](https://github.com/DumiFlex/wp-kit/compare/v0.25.0...v0.26.0) (2026-12-01)
 
 
