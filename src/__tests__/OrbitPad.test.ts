@@ -89,4 +89,18 @@ describe("OrbitPad", () => {
     expect(w.find(".wp-orbit").attributes("data-variant")).toBe("light");
     expect(w.findAll("[role=slider]")[0].attributes("tabindex")).toBe("-1");
   });
+
+  it("shades zones on both panes, the one the point is in stronger", () => {
+    const w = bound({ modelValue: [30, 20, 0.5], zones: [
+      { id: "near", color: "#22d3ee", on: true, around: [0, 90], distance: [0, 0.5] },
+      { id: "high", color: "#f472b6", height: [45, 90] },
+    ] });
+    const top = pane(w, "top");
+    const side = pane(w, "side");
+    expect(top.querySelector('[data-zone="near"]')?.getAttribute("data-on")).toBe("true");
+    // Height only: nothing to show from above.
+    expect(top.querySelector('[data-zone="high"]')).toBeNull();
+    expect(side.querySelector('[data-zone="high"]')?.getAttribute("data-on")).toBeNull();
+    expect(side.querySelector<SVGElement>('[data-zone="near"]')?.style.getPropertyValue("--_zone")).toBe("#22d3ee");
+  });
 });

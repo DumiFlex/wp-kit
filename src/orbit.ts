@@ -71,3 +71,42 @@ export function distOf(r: number, min: number, max: number, inner: number, outer
   const t = Math.min(1, Math.max(0, (r - inner) / (outer - inner)));
   return min + t * (max - min);
 }
+
+const f2 = (v: number): string => v.toFixed(2);
+
+/**
+ * A zone in the top view: the ring between radii `r0` and `r1` from angle
+ * `from` round to `to` (degrees, increasing; a span of 360 or more is the
+ * whole ring). An SVG path, filled even-odd so a whole ring keeps its hole.
+ */
+export function aroundSector(from: number, to: number, r0: number, r1: number): string {
+  const span = to - from;
+  if (!(span > 0) || span >= 359.999) {
+    const ring = (r: number): string => (r > 0
+      ? `M ${f2(50 - r)} 50 A ${r} ${r} 0 1 0 ${f2(50 + r)} 50 A ${r} ${r} 0 1 0 ${f2(50 - r)} 50 Z`
+      : "");
+    return `${ring(r1)} ${ring(r0)}`.trim();
+  }
+  const large = span > 180 ? 1 : 0;
+  const [ax, ay] = aroundPoint(from, r1);
+  const [bx, by] = aroundPoint(to, r1);
+  const [cx, cy] = aroundPoint(to, r0);
+  const [dx, dy] = aroundPoint(from, r0);
+  // Angles grow counter-clockwise on screen (front at the bottom, right at
+  // the right), so the outer arc runs with sweep 0 and the inner one back.
+  const inner = r0 > 0 ? ` L ${f2(cx)} ${f2(cy)} A ${r0} ${r0} 0 ${large} 1 ${f2(dx)} ${f2(dy)}` : " L 50 50";
+  return `M ${f2(ax)} ${f2(ay)} A ${r1} ${r1} 0 ${large} 0 ${f2(bx)} ${f2(by)}${inner} Z`;
+}
+
+/** A zone in the side view: heights `from` to `to` (degrees) between radii `r0` and `r1` round the subject. */
+export function heightSector(from: number, to: number, r0: number, r1: number): string {
+  const lo = Math.min(from, to);
+  const hi = Math.max(from, to);
+  const large = hi - lo > 180 ? 1 : 0;
+  const [ax, ay] = heightPoint(lo, r1);
+  const [bx, by] = heightPoint(hi, r1);
+  const [cx, cy] = heightPoint(hi, r0);
+  const [dx, dy] = heightPoint(lo, r0);
+  const inner = r0 > 0 ? ` L ${f2(cx)} ${f2(cy)} A ${r0} ${r0} 0 ${large} 1 ${f2(dx)} ${f2(dy)}` : ` L ${SIDE_CENTRE[0]} ${SIDE_CENTRE[1]}`;
+  return `M ${f2(ax)} ${f2(ay)} A ${r1} ${r1} 0 ${large} 0 ${f2(bx)} ${f2(by)}${inner} Z`;
+}

@@ -77,3 +77,44 @@ export function shareLine(corner: 0 | 1 | 2, t: number): [number, number, number
   const [x2, y2] = lerp(c, k);
   return [x1, y1, x2, y2];
 }
+
+/** Corner `i`'s share at a point (barycentric, not clamped). */
+function shareOf(i: 0 | 1 | 2, x: number, y: number): number {
+  const [[ax, ay], [bx, by], [cx, cy]] = CORNERS;
+  const d = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+  const a = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / d;
+  const b = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / d;
+  return i === 0 ? a : i === 1 ? b : 1 - a - b;
+}
+
+/**
+ * The part of the triangle where each corner's share (0..1) is inside its
+ * range (`[from, to]`; an absent range is any share): the triangle cut by
+ * one line per range end. Its corners in the box, or none when it is empty.
+ */
+export function shareRegion(ranges: readonly (readonly [number, number] | undefined)[]): Pt[] {
+  let poly: Pt[] = CORNERS.map(([x, y]) => [x, y]);
+  const cut = (keep: (p: Pt) => number): void => {
+    const out: Pt[] = [];
+    poly.forEach((p, i) => {
+      const q = poly[(i + 1) % poly.length] ?? p;
+      const fp = keep(p);
+      const fq = keep(q);
+      if (fp >= -1e-9) out.push(p);
+      if ((fp >= -1e-9) !== (fq >= -1e-9)) {
+        const t = fp / (fp - fq);
+        out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+      }
+    });
+    poly = out;
+  };
+  ([0, 1, 2] as const).forEach((i) => {
+    const r = ranges[i];
+    if (!r) return;
+    const lo = Math.min(r[0], r[1]);
+    const hi = Math.max(r[0], r[1]);
+    if (lo > 0) cut((p) => shareOf(i, p[0], p[1]) - lo);
+    if (hi < 1) cut((p) => hi - shareOf(i, p[0], p[1]));
+  });
+  return poly.length >= 3 ? poly : [];
+}
