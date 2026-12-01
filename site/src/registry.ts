@@ -220,7 +220,7 @@ export const KIT_ENTRIES: KitEntry[] = [
   },
   {
     id: "level-strip", name: "LevelStrip", group: "choice", file: "src/LevelStrip.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
-    use: "Pick one of a few graded levels (the AI's thinking: Auto, Off, Low … Max). Each cell shows a LevelMark and a short name; the highlight springs to the chosen cell, whose mark draws its links in and runs sparks along them, and a line under the strip says what the chosen level means. Every cell is the same size and nothing glows: the marks say how strong a level is. Takes 2 to 8 levels; past six the marks shrink a little so the names fit. One Tab stop, the arrows move and choose.",
+    use: "Pick one of a few graded levels (the AI's thinking: Auto, Off, Low … Max). Each cell shows a LevelMark and a short name; the highlight springs to the chosen cell, whose mark draws its links in and runs sparks along them, and a line under the strip says what the chosen level means. Every cell is the same size and nothing glows: the marks say how strong a level is. Takes 2 to 8 levels; past six the marks shrink a little so the names fit. size=\"sm\" is the compact strip for a small popover. One Tab stop, the arrows move and choose.",
     instead: "A select of levels, or a Segmented control whose options all look alike however strong they are.",
   },
   {
@@ -393,6 +393,11 @@ export const KIT_ENTRIES: KitEntry[] = [
     id: "level-mark", name: "LevelMark", group: "feedback", file: "src/LevelMark.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
     use: "A small mark for how hard something works, drawn as a tiny neural net (two points in, three in the middle, two out) that keeps its size at every level: the lightest level is one path straight through, and a stronger one (strength 0..1) wires up more links until every point reaches the next layer. Off is the points alone, auto the one path dashed. Its links draw in when the level changes, and active runs small sparks along them. LevelStrip draws one per cell; put one in a chip or button to show the chosen level. still, or reduced motion, keeps it still.",
     instead: "A lightbulb icon or a row of dots for a thinking level.",
+  },
+  {
+    id: "usage-card", name: "UsageCard", group: "feedback", file: "src/UsageCard.vue", surfaces: ["manager", "community"], usedBy: [],
+    use: "What an AI answer cost and how full the chat's context is, for a popover under the answer or on a context meter. Context: the share of the window used, a bar split by what fills it (instructions, tools, library, messages) and what is free. This answer: tokens read and how many came from the cache, written and how many were thinking, model calls. Time: the whole answer, model, tools, first token and speed. Each section shows only when its numbers are given; estimated counts get a ~.",
+    instead: "A title tooltip with lines of token counts.",
   },
   {
     id: "working-line", name: "WorkingLine", group: "feedback", file: "src/WorkingLine.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["extension"],
@@ -612,6 +617,7 @@ export const KIT_EXAMPLES: Record<string, string> = {
   "loading-mark": `<LoadingMark block>Loading bundle…</LoadingMark>`,
   "level-strip": `<LevelStrip v-model="level" :levels="[{ value: 'off', label: 'Off', kind: 'off', hint: 'Answers straight away.' }, { value: 'low', label: 'Low', strength: 0, hint: 'A quick think first.' }, { value: 'high', label: 'High', strength: 1, hint: 'Takes its time.' }]" aria-label="Thinking" />`,
   "level-mark": `<LevelMark kind="level" :strength="0.5" />`,
+  "usage-card": `<UsageCard :context="{ used: 27346, window: 200000, parts: [{ label: 'Messages', tokens: 12176, tone: 'info' }] }" :tokens="{ read: 26965, cached: 22410, written: 381, calls: 2 }" :time="{ totalMs: 41200, modelMs: 33800, toolsMs: 6900 }" />`,
   "working-line": `<WorkingLine :word="word" :word-key="phase" :time="elapsed" tempo="mid" variant="orbit" />`,
   "row-drag": `const drag = useRowDrag({ list, onDrop: (from, t) => move(from, t) });\n<div ref="list" @dragover="drag.over" @drop="drag.drop">\n  <div v-for="r in rows" :data-drag-key="r.id" draggable="true" :class="drag.classes(r.id)" @dragstart="drag.start($event, r.id)" @dragend="drag.end">…</div>\n</div>`,
   "motion-css": `import "@dumiflex/wp-kit/motion.css";\n<span class="wp-enter-pop">👍</span>\n<div class="wp-enter-drop wp-attention">Search the web?</div>`,

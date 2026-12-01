@@ -72,7 +72,7 @@ export const PAGE_PIECES = [
   "BundleMeta.vue", "ConstraintMatrixPreview.vue", "PostCard.vue", "TokenizedValue.vue",
   "Card.vue", "ChoiceCards.vue",
   "DataTable.vue", "Drawer.vue", "Field.vue",
-  "ListFilter.vue", "RelativeDate.vue", "Select.vue", "ToastHost.vue",
+  "ListFilter.vue", "RelativeDate.vue", "Select.vue", "ToastHost.vue", "UsageCard.vue",
   // The payload previews and post loading shapes (community post pages).
   "PayloadPreview.vue", "WildcardPreview.vue", "FixedValuesPreview.vue", "CombinePreview.vue", "DerivationPreview.vue",
   "DerivationCondition.vue", "ConstraintPreview.vue", "BundlePreview.vue", "PreviewGroup.vue", "preview.css", "RichText.vue",
