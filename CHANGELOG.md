@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.0](https://github.com/DumiFlex/wp-kit/compare/v0.25.0...v0.26.0) (2026-12-01)
+
+
+### Features
+
+* UsageCard for AI token use and a compact LevelStrip ([#209](https://github.com/DumiFlex/wp-kit/issues/209)) ([d1e3dfd](https://github.com/DumiFlex/wp-kit/commit/d1e3dfd53fddd436b73a06492173f5eb1e2cd866))
+
 ## [0.25.0](https://github.com/DumiFlex/wp-kit/compare/v0.24.0...v0.25.0) (2026-12-01)
 
 
