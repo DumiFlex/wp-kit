@@ -14,5 +14,10 @@ import ProgressBar from "@kit/ProgressBar.vue";
       <ProgressBar :value="3" :max="8" size="sm" label="Loop frame 3 of 8" />
       <ProgressBar size="sm" label="Waiting for the queue" />
     </div>
+    <p class="wp-kit__caption">variant="ring": 14% of the context used, sm and md</p>
+    <div style="display: flex; gap: 12px; align-items: center">
+      <ProgressBar :value="14" variant="ring" size="sm" label="Context used" />
+      <ProgressBar :value="72" variant="ring" tone="warn" label="Context used" />
+    </div>
   </div>
 </template>

@@ -127,6 +127,16 @@ describe("ProgressBar", () => {
     expect(bar.attributes("aria-valuenow")).toBeUndefined();
     expect(bar.attributes("aria-busy")).toBe("true");
   });
+
+  it("draws a small ring with variant ring", () => {
+    const w = mount(ProgressBar, { props: { value: 25, variant: "ring", size: "sm", label: "Context used" } });
+    const ring = w.get("[role=progressbar]");
+    expect(ring.classes()).toContain("wp-progress--ring");
+    expect(ring.attributes("aria-valuetext")).toBe("25%");
+    expect(w.get("svg").attributes("width")).toBe("16");
+    const dash = w.get(".wp-progress__ring-fill").attributes("stroke-dasharray") ?? "";
+    expect(Number(dash.split(" ")[0])).toBeCloseTo(2 * Math.PI * 7 * 0.25, 1);
+  });
 });
 
 describe("Skeleton, Separator, Kbd", () => {

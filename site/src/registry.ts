@@ -362,7 +362,7 @@ export const KIT_ENTRIES: KitEntry[] = [
   // Feedback
   {
     id: "progress", name: "ProgressBar", group: "feedback", file: "src/ProgressBar.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["extension"],
-    use: "How far a job is: give value and max for a bar that fills, leave value out while nobody knows and it sweeps. show-value puts the label and the percent above it. For a whole page that is loading use LoadingMark.",
+    use: "variant=\"ring\" draws a small ring (16 or 20 px) for a tight spot, like an AI chat's context next to Send. How far a job is: give value and max for a bar that fills, leave value out while nobody knows and it sweeps. show-value puts the label and the percent above it. For a whole page that is loading use LoadingMark.",
     instead: "A div whose width is set by hand, or a counter in text.",
   },
   {
