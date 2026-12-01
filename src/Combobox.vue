@@ -82,6 +82,9 @@ const matches = computed(() => {
     .slice(0, props.limit);
 });
 const open = computed(() => wanted.value && !props.disabled);
+// The tick column shows only while a listed option is picked, so a list with
+// nothing picked yet doesn't open with an empty gap before every name.
+const ticks = computed(() => matches.value.some((o) => isPicked(o.value)));
 const nav = useListNav({ count: () => matches.value.length, disabled: (i) => !!matches.value[i]?.disabled, idPrefix: listId });
 const active = nav.active;
 const activeId = computed(() => (open.value ? nav.activeId.value : undefined));
@@ -248,6 +251,7 @@ function setOpen(v: boolean): void {
       :aria-label="`${ariaLabel} choices`"
       :aria-multiselectable="multiple || undefined"
       :data-mono="mono || undefined"
+      :data-ticks="ticks || undefined"
     >
       <!-- Options are lit with aria-activedescendant; the text field keeps focus and the keys. -->
       <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/interactive-supports-focus -->
@@ -327,7 +331,8 @@ function setOpen(v: boolean): void {
  * menu look (Popover variant="menu" + menu.css); the list scrolls in the panel. */
 .wp-combo__list { margin: 0; padding: 0; list-style: none; }
 .wp-combo__opt { display: flex; align-items: flex-start; gap: var(--wp-space-2); }
-.wp-combo__tick { width: 14px; margin-top: 2px; font-size: 10px; color: var(--wp-accent); visibility: hidden; }
+.wp-combo__tick { display: none; flex: none; width: 14px; margin-top: 2px; font-size: 10px; color: var(--wp-accent); visibility: hidden; }
+.wp-combo__list[data-ticks] .wp-combo__tick { display: inline-block; }
 .wp-combo__tick[data-on] { visibility: visible; }
 .wp-combo__icon { flex: none; font-size: 10px; line-height: 1; color: var(--wp-text-muted); }
 .wp-combo__chip .wp-combo__icon { margin-right: 2px; font-size: 9px; }
