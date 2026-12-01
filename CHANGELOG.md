@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.25.0](https://github.com/DumiFlex/wp-kit/compare/v0.24.0...v0.25.0) (2026-12-01)
+
+
+### Features
+
+* **level-mark:** draw the level as a tiny neural net ([#205](https://github.com/DumiFlex/wp-kit/issues/205)) ([015cef1](https://github.com/DumiFlex/wp-kit/commit/015cef1f005a2a484a0ed9683a73042966f52356))
+* LevelStrip and LevelMark for graded levels like the AI's thinking ([#204](https://github.com/DumiFlex/wp-kit/issues/204)) ([997d751](https://github.com/DumiFlex/wp-kit/commit/997d751bedd3638643c39205d41a917b08bd3cf0))
+
+
+### Bug Fixes
+
+* **popover:** place the panel again when its content changes size ([#203](https://github.com/DumiFlex/wp-kit/issues/203)) ([7ab40e4](https://github.com/DumiFlex/wp-kit/commit/7ab40e430dd87f9444dbacd7f8cb88654fc8cd35))
+
 ## [0.24.0](https://github.com/DumiFlex/wp-kit/compare/v0.23.0...v0.24.0) (2026-11-30)
 
 
