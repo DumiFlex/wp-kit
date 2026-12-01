@@ -192,6 +192,15 @@ describe("Combobox", () => {
     expect(opts[1].querySelector(".wp-combo__opt-icon")).toBeNull();
   });
 
+  it("keeps the tick column only while a listed option is picked", async () => {
+    const w = bound(Combobox, { modelValue: [], options, multiple: true, ariaLabel: "Groups" });
+    await w.get("input").trigger("focus");
+    const list = (): Element | null => document.querySelector(".wp-combo__list");
+    expect(list()?.hasAttribute("data-ticks")).toBe(false);
+    await w.setProps({ modelValue: ["pony"] });
+    expect(list()?.getAttribute("data-ticks")).toBe("true");
+  });
+
   it("clearable empties a single pick", async () => {
     const w = bound(Combobox, { modelValue: "pony", options, clearable: true, ariaLabel: "Model" });
     await w.get(".wp-combo__clear").trigger("click");
