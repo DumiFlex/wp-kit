@@ -25,10 +25,24 @@
 import { computed, ref } from "vue";
 import { snap } from "./slider-math";
 import {
-  aroundOf, aroundPoint, distOf, heightArc, heightOf, heightPoint, radiusOf, SIDE_CENTRE, SIDE_RADIUS, snapAngle, wrapAngle,
+  aroundOf, aroundPoint, aroundSector, distOf, heightArc, heightOf, heightPoint, heightSector, radiusOf, SIDE_CENTRE, SIDE_RADIUS, snapAngle, wrapAngle,
 } from "./orbit";
 
 export interface OrbitMark { at: number; label: string }
+/**
+ * A part of the orbit drawn on both panes: the angles round (`around`,
+ * increasing, -180..180), the heights and the distances it covers, each
+ * `[from, to]` (absent: all of it). `on` draws it stronger (the point is
+ * in it). `color` is any CSS colour.
+ */
+export interface OrbitZone {
+  id: string;
+  color: string;
+  on?: boolean | undefined;
+  around?: readonly [number, number] | undefined;
+  height?: readonly [number, number] | undefined;
+  distance?: readonly [number, number] | undefined;
+}
 
 const props = withDefaults(defineProps<{
   modelValue: [number, number, number];
@@ -53,7 +67,10 @@ const props = withDefaults(defineProps<{
   format?: ((v: number, part: "around" | "height" | "distance") => string) | undefined;
   size?: "sm" | "md" | undefined;
   disabled?: boolean | undefined;
+  /** Parts of the orbit to shade on both panes (see `OrbitZone`). */
+  zones?: readonly OrbitZone[] | undefined;
 }>(), {
+  zones: () => [],
   aroundStep: 1, heightMin: -45, heightMax: 90, heightStep: 1, distanceMin: 0, distanceMax: 1, distanceStep: 0.01,
   aroundMarks: () => [{ at: 0, label: "front" }, { at: 90, label: "right" }, { at: 180, label: "back" }, { at: -90, label: "left" }],
   heightMarks: () => [{ at: 0, label: "eye level" }, { at: 90, label: "above" }],
@@ -89,6 +106,28 @@ const topAt = computed(() => aroundPoint(around.value, topR.value));
 const sideAt = computed(() => heightPoint(height.value, sideR.value));
 const arcPath = computed(() => heightArc(props.heightMin, props.heightMax, sideR.value));
 const fullArc = computed(() => heightArc(props.heightMin, props.heightMax, SIDE_RADIUS));
+
+/** The zones as shapes: a ring sector from above, a fan from the side. */
+const zoneShapes = computed(() => props.zones.map((z) => {
+  const [d0, d1] = z.distance ?? [props.distanceMin, props.distanceMax];
+  const near = (r0: number, r1: number): [number, number] => [
+    radiusOf(Math.min(d0, d1), props.distanceMin, props.distanceMax, r0, r1),
+    radiusOf(Math.max(d0, d1), props.distanceMin, props.distanceMax, r0, r1),
+  ];
+  const [t0, t1] = z.distance ? near(INNER, OUTER) : [INNER, OUTER];
+  const [s0, s1] = z.distance ? near(SIDE_INNER, SIDE_RADIUS) : [SIDE_INNER, SIDE_RADIUS];
+  const [a0, a1] = z.around ?? [-180, 180];
+  const [h0, h1] = z.height ?? [props.heightMin, props.heightMax];
+  const hl = Math.max(props.heightMin, Math.min(h0, h1));
+  const hh = Math.min(props.heightMax, Math.max(h0, h1));
+  return {
+    id: z.id,
+    style: { "--_zone": z.color },
+    on: z.on || undefined,
+    top: aroundSector(Math.min(a0, a1), Math.max(a0, a1), t0, t1),
+    side: hh >= hl ? heightSector(hl, hh, s0, s1) : "",
+  };
+}));
 
 const topMarks = computed(() => props.aroundMarks.map((m) => {
   const [l, t] = aroundPoint(wrapAngle(m.at), 45);
@@ -204,6 +243,10 @@ function onSideKey(ev: KeyboardEvent): void {
         @pointerdown="onDown('top', $event)" @pointermove="onMove" @pointerup="onUp" @pointercancel="onUp"
       >
         <svg class="wp-orbit__svg" viewBox="0 0 100 100" aria-hidden="true">
+          <path
+            v-for="z in zoneShapes" :key="`zt${z.id}`" class="wp-orbit__zone" :d="z.top" fill-rule="evenodd"
+            :style="z.style" :data-on="z.on" :data-zone="z.id"
+          />
           <circle class="wp-orbit__ring" cx="50" cy="50" :r="OUTER" />
           <circle class="wp-orbit__ring wp-orbit__ring--in" cx="50" cy="50" :r="INNER" />
           <circle class="wp-orbit__path" cx="50" cy="50" :r="topR" />
@@ -242,6 +285,9 @@ function onSideKey(ev: KeyboardEvent): void {
         @pointerdown="onDown('side', $event)" @pointermove="onMove" @pointerup="onUp" @pointercancel="onUp"
       >
         <svg class="wp-orbit__svg" viewBox="0 0 100 100" aria-hidden="true">
+          <template v-for="z in zoneShapes" :key="`zs${z.id}`">
+            <path v-if="z.side" class="wp-orbit__zone" :d="z.side" :style="z.style" :data-on="z.on" :data-zone="z.id" />
+          </template>
           <line class="wp-orbit__ground" x1="4" :y1="SIDE_CENTRE[1] + 11" x2="96" :y2="SIDE_CENTRE[1] + 11" />
           <path class="wp-orbit__ring" :d="fullArc" />
           <path class="wp-orbit__path" :d="arcPath" />
@@ -303,6 +349,12 @@ function onSideKey(ev: KeyboardEvent): void {
 .wp-orbit__path { fill: none; stroke: color-mix(in srgb, var(--_tone) 45%, transparent); stroke-width: 1; }
 .wp-orbit__stem { stroke: var(--_tone); stroke-width: 1.4; stroke-linecap: round; }
 .wp-orbit[data-variant="light"] .wp-orbit__stem { stroke-dasharray: 2 2; }
+/* Zones: the app's colour, dashed; the one the point is in is stronger. */
+.wp-orbit__zone {
+  fill: color-mix(in srgb, var(--_zone) 12%, transparent);
+  stroke: color-mix(in srgb, var(--_zone) 55%, transparent); stroke-width: 0.8; stroke-dasharray: 2 1.6;
+}
+.wp-orbit__zone[data-on] { fill: color-mix(in srgb, var(--_zone) 24%, transparent); stroke: var(--_zone); stroke-dasharray: none; }
 .wp-orbit__ground { stroke: var(--wp-border-strong); stroke-width: 0.8; }
 .wp-orbit__subject { fill: var(--wp-text-muted); }
 .wp-orbit__head { stroke: var(--wp-bg-1); stroke-width: 1; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aroundOf, aroundPoint, distOf, heightArc, heightOf, heightPoint, radiusOf, SIDE_CENTRE, snapAngle, wrapAngle } from "../orbit";
+import { aroundOf, aroundPoint, aroundSector, distOf, heightArc, heightOf, heightPoint, heightSector, radiusOf, SIDE_CENTRE, snapAngle, wrapAngle } from "../orbit";
 
 describe("orbit helpers", () => {
   it("folds angles into -180..180", () => {
@@ -48,5 +48,16 @@ describe("orbit helpers", () => {
     expect(heightOf(SIDE_CENTRE[0] + 10, SIDE_CENTRE[1] + 30, -20, 90)).toBe(-20);
     expect(heightOf(SIDE_CENTRE[0] - 10, SIDE_CENTRE[1] + 1, -45, 90)).toBe(90);
     expect(heightArc(0, 90, 20)).toMatch(/^M [\d.]+ [\d.]+ A 20 20 0 0 0 /);
+  });
+  it("draws zone sectors from above and from the side", () => {
+    // Front-right quarter, 12 to 38 out: outer arc from the front (bottom)
+    // to the right, back along the inner arc.
+    expect(aroundSector(0, 90, 12, 38)).toBe("M 50.00 88.00 A 38 38 0 0 0 88.00 50.00 L 62.00 50.00 A 12 12 0 0 1 50.00 62.00 Z");
+    // The whole way round is a ring (two circles, filled even-odd).
+    expect(aroundSector(-180, 180, 12, 38).match(/M /g)).toHaveLength(2);
+    // Eye level to straight up, out to the edge of the arc, from the subject.
+    const [ex, ey] = heightPoint(0, 46);
+    expect(heightSector(90, 0, 0, 46).startsWith(`M ${ex.toFixed(2)} ${ey.toFixed(2)} A 46 46 0 0 0`)).toBe(true);
+    expect(heightSector(0, 90, 0, 46).endsWith(`L ${SIDE_CENTRE[0]} ${SIDE_CENTRE[1]} Z`)).toBe(true);
   });
 });

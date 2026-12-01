@@ -18,7 +18,22 @@
  * send it to a corner.
  */
 import { computed, ref } from "vue";
-import { CORNERS, TRI_HEIGHT, pointOf, roundShares, shareLine, sharesAt, type Shares } from "./triangle";
+import { CORNERS, TRI_HEIGHT, pointOf, roundShares, shareLine, shareRegion, sharesAt, type Shares } from "./triangle";
+
+/**
+ * A part of the triangle to shade: each corner's share range as
+ * `[from, to]` in 0..1 (absent: any share). `on` draws it stronger.
+ */
+export interface TriangleZone {
+  id: string;
+  color: string;
+  on?: boolean | undefined;
+  shares: readonly [
+    (readonly [number, number] | undefined)?,
+    (readonly [number, number] | undefined)?,
+    (readonly [number, number] | undefined)?,
+  ];
+}
 
 const props = withDefaults(defineProps<{
   modelValue: Shares;
@@ -35,7 +50,9 @@ const props = withDefaults(defineProps<{
   ariaLabel?: string | undefined;
   size?: "sm" | "md" | undefined;
   disabled?: boolean | undefined;
-}>(), { labels: () => ["A", "B", "C"], total: 100, step: 5, grid: true, size: "md" });
+  /** Parts of the triangle to shade (see `TriangleZone`). */
+  zones?: readonly TriangleZone[] | undefined;
+}>(), { labels: () => ["A", "B", "C"], total: 100, step: 5, grid: true, size: "md", zones: () => [] });
 
 const emit = defineEmits<{ (e: "update:modelValue", v: Shares): void; (e: "change", v: Shares): void }>();
 
@@ -46,6 +63,10 @@ const IDS = [0, 1, 2] as const;
 const shares = computed<Shares>(() => roundShares(props.modelValue, props.total, props.step));
 const at = computed(() => pointOf(shares.value));
 const outline = CORNERS.map(([x, y]) => `${x},${y}`).join(" ");
+const zoneShapes = computed(() => props.zones.flatMap((z) => {
+  const pts = shareRegion([z.shares[0], z.shares[1], z.shares[2]]);
+  return pts.length ? [{ id: z.id, on: z.on || undefined, style: { "--_zone": z.color }, points: pts.map(([x, y]) => `${x.toFixed(2)},${y.toFixed(2)}`).join(" ") }] : [];
+}));
 const gridLines = computed(() => (props.grid ? IDS.flatMap((c) => [0.25, 0.5, 0.75].map((t) => ({ key: `${c}-${t}`, d: shareLine(c, t) }))) : []));
 
 const say = (v: number, c: 0 | 1 | 2): string => (props.format ? props.format(v, c) : props.total === 100 ? `${v}%` : String(v));
@@ -122,6 +143,10 @@ function onKey(ev: KeyboardEvent): void {
     >
       <svg class="wp-tri__svg" viewBox="0 0 100 100" aria-hidden="true">
         <polygon class="wp-tri__face" :points="outline" />
+        <polygon
+          v-for="z in zoneShapes" :key="`z${z.id}`" class="wp-tri__zone" :points="z.points"
+          :style="z.style" :data-on="z.on" :data-zone="z.id"
+        />
         <line v-for="g in gridLines" :key="g.key" class="wp-tri__grid" :x1="g.d[0]" :y1="g.d[1]" :x2="g.d[2]" :y2="g.d[3]" />
         <line
           v-for="c in IDS" :key="`s${c}`" class="wp-tri__spoke" :data-corner="c"
@@ -198,4 +223,10 @@ function onKey(ev: KeyboardEvent): void {
 @media (prefers-reduced-motion: reduce) {
   .wp-tri__thumb { transition: none; }
 }
+/* Zones: the app's colour, dashed; the one the point is in is stronger. */
+.wp-tri__zone {
+  fill: color-mix(in srgb, var(--_zone) 12%, transparent);
+  stroke: color-mix(in srgb, var(--_zone) 55%, transparent); stroke-width: 0.8; stroke-dasharray: 2 1.6;
+}
+.wp-tri__zone[data-on] { fill: color-mix(in srgb, var(--_zone) 24%, transparent); stroke: var(--_zone); stroke-dasharray: none; }
 </style>
