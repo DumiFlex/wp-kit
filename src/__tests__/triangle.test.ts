@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CORNERS, clampShares, pointOf, roundShares, shareLine, sharesAt } from "../triangle";
+import { CORNERS, clampShares, pointOf, roundShares, shareLine, shareRegion, sharesAt } from "../triangle";
 
 const close = (a: readonly number[], b: readonly number[]): void => a.forEach((v, i) => expect(v).toBeCloseTo(b[i] ?? NaN, 6));
 
@@ -36,5 +36,24 @@ describe("triangle", () => {
     expect(y1).toBeCloseTo(y2, 9);
     expect(sharesAt(x1, y1)[0]).toBeCloseTo(0.5, 6);
     expect(sharesAt((x1 + x2) / 2, y1)[0]).toBeCloseTo(0.5, 6);
+  });
+  it("cuts the triangle to a zone's share ranges", () => {
+    // No ranges: the whole triangle.
+    expect(shareRegion([])).toHaveLength(3);
+    // Corner 0 at least half: the top half, every point in it holds the range.
+    const top = shareRegion([[0.5, 1]]);
+    expect(top).toHaveLength(3);
+    for (const [x, y] of top) expect(sharesAt(x, y)[0]).toBeGreaterThanOrEqual(0.5 - 1e-6);
+    // A band on two corners: a four-sided piece whose corners all fit.
+    const band = shareRegion([[0.2, 0.6], undefined, [0, 0.3]]);
+    expect(band.length).toBeGreaterThanOrEqual(4);
+    for (const [x, y] of band) {
+      const s = sharesAt(x, y);
+      expect(s[0]).toBeGreaterThanOrEqual(0.2 - 1e-6);
+      expect(s[0]).toBeLessThanOrEqual(0.6 + 1e-6);
+      expect(s[2]).toBeLessThanOrEqual(0.3 + 1e-6);
+    }
+    // Shares that can't add up to one: nothing.
+    expect(shareRegion([[0.8, 1], [0.8, 1]])).toEqual([]);
   });
 });

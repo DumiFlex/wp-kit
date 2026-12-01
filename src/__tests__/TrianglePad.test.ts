@@ -84,4 +84,15 @@ describe("TrianglePad", () => {
     const w = bound({ modelValue: [0.5, 0.25, 0.25], total: 1, step: 0.05, format: (v: number) => v.toFixed(2) });
     expect(w.find("[role=slider]").attributes("aria-valuetext")).toBe("A 0.50, B 0.25, C 0.25");
   });
+
+  it("shades a zone's share ranges and skips an empty one", () => {
+    const w = bound({ modelValue: [60, 20, 20], zones: [
+      { id: "a", color: "#22d3ee", on: true, shares: [[0.5, 1]] },
+      { id: "none", color: "#f472b6", shares: [[0.9, 1], [0.9, 1]] },
+    ] });
+    const z = w.find('[data-zone="a"]');
+    expect(z.exists()).toBe(true);
+    expect(z.attributes("data-on")).toBe("true");
+    expect(w.find('[data-zone="none"]').exists()).toBe(false);
+  });
 });
