@@ -6,8 +6,9 @@
  * in and runs sparks along them; every cell is the same size and nothing
  * glows, the marks alone say how strong a level is. A line under the strip
  * says what the chosen level means. Works with 2 to 8 levels: past six the
- * marks shrink a little so the names still fit. Works on the canvas and in
- * the manager.
+ * marks shrink a little so the names still fit. `size="sm"` is the compact
+ * strip for a small popover (16 px marks, tighter cells). Works on the
+ * canvas and in the manager.
  *
  *   <LevelStrip v-model="level" :levels="[
  *     { value: 'off', label: 'Off', kind: 'off', hint: 'Answers straight away.' },
@@ -43,7 +44,9 @@ const props = withDefaults(defineProps<{
   ariaLabel?: string | undefined;
   /** `data-test` of each cell is `<testPrefix>-<value>`. */
   testPrefix?: string | undefined;
-}>(), { showHint: true });
+  /** `sm`: compact cells for a small popover. */
+  size?: "sm" | "md" | undefined;
+}>(), { showHint: true, size: "md" });
 
 const emit = defineEmits<{ (e: "update:modelValue", v: T): void }>();
 const rootEl = ref<HTMLElement | null>(null);
@@ -55,7 +58,11 @@ const tier = computed(() => {
   const c = current.value;
   return !c || c.kind === "auto" || c.kind === "off" ? "none" : "level";
 });
-const markSize = computed(() => (props.levels.length > 6 ? 20 : 24));
+const markSize = computed(() => {
+  const many = props.levels.length > 6;
+  if (props.size === "sm") return many ? 14 : 16;
+  return many ? 20 : 24;
+});
 
 function pick(v: T): void {
   if (props.disabled) return;
@@ -93,7 +100,7 @@ function tabStop(v: T): boolean {
 </script>
 
 <template>
-  <div class="wp-level-strip" :data-tier="tier" :aria-disabled="disabled || undefined">
+  <div class="wp-level-strip" :data-tier="tier" :data-size="size" :aria-disabled="disabled || undefined">
     <div
       ref="rootEl"
       class="wp-level-strip__track"
@@ -186,6 +193,13 @@ function tabStop(v: T): boolean {
 .wp-level-strip__say-name { font-size: var(--wp-text-sm); font-weight: 600; color: var(--wp-accent-text); }
 .wp-level-strip[data-tier="none"] .wp-level-strip__say-name { color: var(--wp-text-muted); }
 .wp-level-strip__say-hint { font-size: var(--wp-text-sm); line-height: 1.35; color: var(--wp-text-muted); }
+.wp-level-strip[data-size="sm"] { gap: var(--wp-space-2); }
+.wp-level-strip[data-size="sm"] .wp-level-strip__track { padding: 2px; }
+.wp-level-strip[data-size="sm"] .wp-level-strip__glide { top: 2px; bottom: 2px; left: calc(2px + var(--wp-ls-i) * (100% - 4px) / var(--wp-ls-n)); width: calc((100% - 4px) / var(--wp-ls-n)); }
+.wp-level-strip[data-size="sm"] .wp-level-strip__cell { gap: 2px; padding: 4px 1px 3px; font-size: 10px; }
+.wp-level-strip[data-size="sm"] .wp-level-strip__say { flex-direction: row; flex-wrap: wrap; gap: 0 6px; padding: 0 var(--wp-space-1); }
+.wp-level-strip[data-size="sm"] .wp-level-strip__say-name,
+.wp-level-strip[data-size="sm"] .wp-level-strip__say-hint { font-size: var(--wp-text-xs); }
 @keyframes wp-level-say { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .wp-level-strip__glide, .wp-level-strip__cell { transition: none; }

@@ -40,6 +40,12 @@ describe("LevelStrip", () => {
     w.unmount();
   });
 
+  it("draws compact cells with size sm", () => {
+    const w = mount(LevelStrip, { props: { modelValue: "high", levels: LEVELS, size: "sm" } });
+    expect(w.find(".wp-level-strip").attributes("data-size")).toBe("sm");
+    expect(w.find(".wp-level-mark").attributes("width")).toBe("16");
+  });
+
   it("shrinks the marks past six levels", () => {
     const many: LevelOption[] = ["a", "b", "c", "d", "e", "f", "g", "h"].map((v, i) => ({ value: v, label: v, strength: i / 7 }));
     const w = mount(LevelStrip, { props: { modelValue: "a", levels: many } });

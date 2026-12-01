@@ -42,5 +42,7 @@ const c = ref<L>("max");
     <LevelStrip v-model="b" :levels="five" aria-label="Thinking, five levels" />
     <p class="wp-kit__caption">Eight levels (Minimal to Max): the marks shrink</p>
     <LevelStrip v-model="c" :levels="eight" aria-label="Thinking, eight levels" />
+    <p class="wp-kit__caption">size="sm": compact, for a small popover</p>
+    <LevelStrip v-model="b" :levels="five" size="sm" aria-label="Thinking, compact" />
   </div>
 </template>
