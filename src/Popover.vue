@@ -43,7 +43,10 @@
  * list, ContextMenu and Combobox share): tighter padding, 4px from the
  * trigger, above modals, and it closes once its trigger scrolls out of view.
  * Every panel is capped at `maxHeight` and at the room on its side, and
- * scrolls past that instead of covering its trigger.
+ * scrolls past that instead of covering its trigger. A panel whose content
+ * changes size while open (an async component still loading on the first
+ * open, rows arriving) is placed again, so a `bottom-end` panel that was
+ * measured empty doesn't grow off the right edge.
  */
 import { computed, nextTick, onBeforeUnmount, ref, useId, watch } from "vue";
 import { placeFloating, roomOn, viewportSize, type Placement, type Side, type VirtualAnchor } from "./floating";
@@ -162,12 +165,35 @@ function place(): void {
   const fits = Math.max(MIN_HEIGHT, roomOn(first.side, r, view, opts));
   const height = Math.min(natural, fits);
   const at = height < natural ? placeFloating(r, { width, height }, view, opts) : first;
-  pos.value = {
+  const next = {
     ...at,
     minWidth: props.matchWidth ? r.width : undefined,
     maxHeight: Math.min(props.maxHeight ?? Infinity, fits),
   };
+  const cur = pos.value;
+  // Same spot: leave it, so the size watcher below can't loop on its own write.
+  if (cur.x === next.x && cur.y === next.y && cur.side === next.side
+    && cur.minWidth === next.minWidth && cur.maxHeight === next.maxHeight) return;
+  pos.value = next;
 }
+
+// The panel's size changing while open (content loading in) places it again.
+let sizeWatch: ResizeObserver | null = null;
+let sizeFrame = 0;
+function watchSize(el: HTMLElement | null): void {
+  sizeWatch?.disconnect();
+  sizeWatch = null;
+  if (typeof cancelAnimationFrame !== "undefined") cancelAnimationFrame(sizeFrame);
+  if (!el || typeof ResizeObserver === "undefined") return;
+  sizeWatch = new ResizeObserver(() => {
+    // Next frame: placing inside the callback would resize it again in the
+    // same frame and log "ResizeObserver loop" warnings.
+    cancelAnimationFrame(sizeFrame);
+    sizeFrame = requestAnimationFrame(() => { if (props.open) place(); });
+  });
+  sizeWatch.observe(el);
+}
+watch(panelEl, watchSize);
 
 /** True once no part of the trigger is on screen. */
 function triggerGone(): boolean {
@@ -251,6 +277,7 @@ watch(() => props.anchor, () => { if (props.open) void nextTick(place); });
 
 onBeforeUnmount(() => {
   clearHoverTimer();
+  watchSize(null);
   const el = anchorElement();
   if (el) hoverListen(el, false);
   if (typeof window !== "undefined") listen(false);

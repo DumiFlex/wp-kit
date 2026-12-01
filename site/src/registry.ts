@@ -219,6 +219,11 @@ export const KIT_ENTRIES: KitEntry[] = [
     instead: "A row of joined buttons with its own active colour, or a select with three options.",
   },
   {
+    id: "level-strip", name: "LevelStrip", group: "choice", file: "src/LevelStrip.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
+    use: "Pick one of a few graded levels (the AI's thinking: Auto, Off, Low … Max). Each cell shows a LevelMark and a short name; the highlight springs to the chosen cell, whose mark draws its links in and runs sparks along them, and a line under the strip says what the chosen level means. Every cell is the same size and nothing glows: the marks say how strong a level is. Takes 2 to 8 levels; past six the marks shrink a little so the names fit. One Tab stop, the arrows move and choose.",
+    instead: "A select of levels, or a Segmented control whose options all look alike however strong they are.",
+  },
+  {
     id: "radio-group", name: "RadioGroup", group: "choice", file: "src/RadioGroup.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["extension", "community"],
     use: "One of a few options that each need a line of explanation (prompt style, install mode). One Tab stop, the arrows move and choose; cards draws each option as a bordered card, and the label slot adds a badge after an option's name (the AI provider list). For two to five short words on one row use Segmented. variant=\"swatch\" draws each option as a round colour swatch named by its label (an accent or frame colour).",
     instead: "A column of native radio inputs (the old .wp-radio class) with their own labels and hint text.",
@@ -383,6 +388,11 @@ export const KIT_ENTRIES: KitEntry[] = [
     id: "loading-mark", name: "LoadingMark", group: "feedback", file: "src/LoadingMark.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["extension", "community"],
     use: "Anything busy. Inline (a text row, a button, a list item) it draws the AI sparkle; a block (a page or panel that is loading) draws the full logo animation. Give it a label, or slot text for a \"Loading bundle…\" row; mono draws it in the text colour, brand=\"community\" in the community site's colours. The motion is drawn on a canvas, so it stays sharp and glides in every browser; with reduced motion the still mark only breathes. Hosts can slow or pause it with data-wp-motion-speed / data-wp-motion-paused on an ancestor.",
     instead: "A spinner or plain \"Loading…\" text.",
+  },
+  {
+    id: "level-mark", name: "LevelMark", group: "feedback", file: "src/LevelMark.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
+    use: "A small mark for how hard something works, drawn as a tiny neural net (two points in, three in the middle, two out) that keeps its size at every level: the lightest level is one path straight through, and a stronger one (strength 0..1) wires up more links until every point reaches the next layer. Off is the points alone, auto the one path dashed. Its links draw in when the level changes, and active runs small sparks along them. LevelStrip draws one per cell; put one in a chip or button to show the chosen level. still, or reduced motion, keeps it still.",
+    instead: "A lightbulb icon or a row of dots for a thinking level.",
   },
   {
     id: "working-line", name: "WorkingLine", group: "feedback", file: "src/WorkingLine.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["extension"],
@@ -600,6 +610,8 @@ export const KIT_EXAMPLES: Record<string, string> = {
   "toast": `useToast().push({ severity: "success", summary: "Saved", action: { label: "Undo", run: undo } })`,
   "toast-card": `<ToastCard tone="success" summary="Saved Hair colour" action-label="Undo" @action="undo" @dismiss="close" />`,
   "loading-mark": `<LoadingMark block>Loading bundle…</LoadingMark>`,
+  "level-strip": `<LevelStrip v-model="level" :levels="[{ value: 'off', label: 'Off', kind: 'off', hint: 'Answers straight away.' }, { value: 'low', label: 'Low', strength: 0, hint: 'A quick think first.' }, { value: 'high', label: 'High', strength: 1, hint: 'Takes its time.' }]" aria-label="Thinking" />`,
+  "level-mark": `<LevelMark kind="level" :strength="0.5" />`,
   "working-line": `<WorkingLine :word="word" :word-key="phase" :time="elapsed" tempo="mid" variant="orbit" />`,
   "row-drag": `const drag = useRowDrag({ list, onDrop: (from, t) => move(from, t) });\n<div ref="list" @dragover="drag.over" @drop="drag.drop">\n  <div v-for="r in rows" :data-drag-key="r.id" draggable="true" :class="drag.classes(r.id)" @dragstart="drag.start($event, r.id)" @dragend="drag.end">…</div>\n</div>`,
   "motion-css": `import "@dumiflex/wp-kit/motion.css";\n<span class="wp-enter-pop">👍</span>\n<div class="wp-enter-drop wp-attention">Search the web?</div>`,
