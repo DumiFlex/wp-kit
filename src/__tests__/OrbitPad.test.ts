@@ -98,7 +98,8 @@ describe("OrbitPad", () => {
     const top = pane(w, "top");
     const side = pane(w, "side");
     expect(top.querySelector('[data-zone="near"]')?.getAttribute("data-on")).toBe("true");
-    expect(top.querySelector('[data-zone="high"]')).not.toBeNull();
+    // Height only: nothing to show from above.
+    expect(top.querySelector('[data-zone="high"]')).toBeNull();
     expect(side.querySelector('[data-zone="high"]')?.getAttribute("data-on")).toBeNull();
     expect(side.querySelector<SVGElement>('[data-zone="near"]')?.style.getPropertyValue("--_zone")).toBe("#22d3ee");
   });

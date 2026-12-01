@@ -30,10 +30,11 @@ import {
 
 export interface OrbitMark { at: number; label: string }
 /**
- * A part of the orbit drawn on both panes: the angles round (`around`,
- * increasing, -180..180), the heights and the distances it covers, each
- * `[from, to]` (absent: all of it). `on` draws it stronger (the point is
- * in it). `color` is any CSS colour.
+ * A part of the orbit: the angles round (`around`, increasing, -180..180),
+ * the heights and the distances it covers, each `[from, to]` (absent: all
+ * of it). From above it shows when it has an around or distance range,
+ * from the side when it has a height or distance range. `on` draws it
+ * stronger (the point is in it). `color` is any CSS colour.
  */
 export interface OrbitZone {
   id: string;
@@ -124,8 +125,11 @@ const zoneShapes = computed(() => props.zones.map((z) => {
     id: z.id,
     style: { "--_zone": z.color },
     on: z.on || undefined,
-    top: aroundSector(Math.min(a0, a1), Math.max(a0, a1), t0, t1),
-    side: hh >= hl ? heightSector(hl, hh, s0, s1) : "",
+    // A pane whose parts the zone leaves open would be shaded whole and say
+    // nothing: from above it needs an around or distance range, from the
+    // side a height or distance range.
+    top: z.around || z.distance ? aroundSector(Math.min(a0, a1), Math.max(a0, a1), t0, t1) : "",
+    side: (z.height || z.distance) && hh >= hl ? heightSector(hl, hh, s0, s1) : "",
   };
 }));
 
@@ -243,10 +247,9 @@ function onSideKey(ev: KeyboardEvent): void {
         @pointerdown="onDown('top', $event)" @pointermove="onMove" @pointerup="onUp" @pointercancel="onUp"
       >
         <svg class="wp-orbit__svg" viewBox="0 0 100 100" aria-hidden="true">
-          <path
-            v-for="z in zoneShapes" :key="`zt${z.id}`" class="wp-orbit__zone" :d="z.top" fill-rule="evenodd"
-            :style="z.style" :data-on="z.on" :data-zone="z.id"
-          />
+          <template v-for="z in zoneShapes" :key="`zt${z.id}`">
+            <path v-if="z.top" class="wp-orbit__zone" :d="z.top" fill-rule="evenodd" :style="z.style" :data-on="z.on" :data-zone="z.id" />
+          </template>
           <circle class="wp-orbit__ring" cx="50" cy="50" :r="OUTER" />
           <circle class="wp-orbit__ring wp-orbit__ring--in" cx="50" cy="50" :r="INNER" />
           <circle class="wp-orbit__path" cx="50" cy="50" :r="topR" />
