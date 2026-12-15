@@ -66,6 +66,7 @@ function allTokens(text: string): RichToken[] {
     for (const t of tokenizeRich(s)) {
       out.push(t);
       for (const b of t.meta?.branches ?? []) walk(b);
+      if (t.kind === "math") walk(t.meta?.expr ?? "");
     }
   };
   walk(text);
@@ -157,6 +158,9 @@ export interface DerivationAction {
   /** Raw mode string, shown when the op is unknown. */
   mode: string;
   value: string;
+  /** Keep across frames (schema v15): the value carries on to the next WP
+   *  Context Loop frame. Never on the negative modes (a no-op there). */
+  keep: boolean;
 }
 export interface CondTest {
   kind: "test";
@@ -219,6 +223,7 @@ function parseAction(action: unknown): DerivationAction {
     op,
     mode,
     value: typeof raw === "string" ? raw : JSON.stringify(raw ?? ""),
+    keep: (action as Obj | null)?.["keep"] === true && op !== "neg_add" && op !== "neg_replace",
   };
 }
 /** `action` then every `extra_actions` entry, in order (schema v8). Mirrors

@@ -169,7 +169,7 @@ function lexPrompt(code: string): HighlightToken[] {
     const text = code.slice(t.start, t.end);
     if (t.kind === "var") out.push({ kind: "var", text });
     else if (t.kind === "ref") out.push({ kind: "ref", text });
-    else if (t.kind === "dp-brace" || t.kind === "dp-multi") out.push({ kind: "brace", text });
+    else if (t.kind === "dp-brace" || t.kind === "dp-multi" || t.kind === "math") out.push({ kind: "brace", text });
     else if (t.kind === "escape") out.push({ kind: "escape", text });
     else plain(text);
     at = Math.max(at, t.end);
