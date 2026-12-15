@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.3](https://github.com/DumiFlex/wp-kit/compare/v0.27.2...v0.27.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **tokenize:** read math blocks and accessor reads like the engine ([#227](https://github.com/DumiFlex/wp-kit/issues/227)) ([b29c09b](https://github.com/DumiFlex/wp-kit/commit/b29c09be3b5e73dbdaeaa21aeef5d749f20fa6f5))
+
 ## [0.27.2](https://github.com/DumiFlex/wp-kit/compare/v0.27.1...v0.27.2) (2026-12-09)
 
 
