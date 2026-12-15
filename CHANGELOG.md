@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.2](https://github.com/DumiFlex/wp-kit/compare/v0.27.1...v0.27.2) (2026-12-09)
+
+
+### Performance
+
+* batch growable-field and bar-room layout reads ([#223](https://github.com/DumiFlex/wp-kit/issues/223)) ([eb47ecc](https://github.com/DumiFlex/wp-kit/commit/eb47ecc3054ce6cde9a0964b66865742fdf9c602))
+
 ## [0.27.1](https://github.com/DumiFlex/wp-kit/compare/v0.27.0...v0.27.1) (2026-12-01)
 
 
