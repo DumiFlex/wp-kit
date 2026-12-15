@@ -11,6 +11,11 @@
  *   $$ / @@                      literal-escape sequences (escape)
  *   {a|b|c}                      inline-choice block (dp-brace, single token)
  *   {N$$sep$$a|b|c}              multi-select with optional separator (dp-multi)
+ *   {= expression }              math block, worked out when it resolves (math, v14)
+ *
+ * A var may carry at most one pick index and one accessor, in either order:
+ * `$o.0`, `$o.SHOES`, `$o.0.SHOES`, `$o.SHOES.0`, and the reserved reads
+ * `.neg` (v8), `.bool`, `.num` (v13) and `.prev` (v15).
  *
  * Single-token emission for brace blocks: `{a|b|c}` produces ONE `dp-brace`
  * token whose `meta.branches` lists the raw branch strings. This mirrors the
@@ -38,7 +43,8 @@ export type TokenKind =
   | "dp-pipe"    // retained in type only; not emitted by tokenizeRich
   | "dp-multi"
   | "dp-weight"  // retained in type only; not emitted by tokenizeRich
-  | "escape";
+  | "escape"
+  | "math";
 // REMOVED: "comment", "quantifier" - dropped in locked grammar (Tasks 3-5)
 
 export interface TokenMeta {
@@ -48,6 +54,11 @@ export interface TokenMeta {
   index?: number;
   /** Schema v8: `$name.neg` / `$name.K.neg` reads the variable's negatives. */
   neg?: boolean;
+  /** The accessor after the name: a tag axis (`$outfit.SHOES`) or a reserved
+   *  read (`neg`, `bool`, `num`, `prev`). */
+  axis?: string;
+  /** math tokens: the inside of `{= … }`, unresolved (schema v14). */
+  expr?: string;
   // ref tokens
   uuid?: string;
   sub_categories?: string[];
@@ -68,13 +79,54 @@ export interface TokenMeta {
   range?: string;
 }
 
-/** SP2a: reduce a var reference to its BASE name — drop an optional leading
- *  `$` and an optional trailing `.K` list accessor. `$mood.0` -> `mood`;
- *  `mood` -> `mood`; `weird.name` (non-digit suffix) -> unchanged. Used by
- *  validation + conflict scanning so a `.K` accessor resolves against the
- *  bound base var, not a phantom `mood.0`. */
+/** Reserved accessors: they read something about the variable instead of a
+ *  tag axis, so no `accepts` group may use these names. */
+export const NEG_ACCESSOR = "neg";
+export const BOOL_ACCESSOR = "bool";
+export const NUM_ACCESSOR = "num";
+export const PREV_ACCESSOR = "prev";
+export const RESERVED_ACCESSORS: readonly string[] = [NEG_ACCESSOR, BOOL_ACCESSOR, NUM_ACCESSOR, PREV_ACCESSOR];
+
+// name · index-first · axis-after-index · axis-first · index-after-axis.
+// Two mirrored alternatives, so `.0.1` / `.A.B` don't match a second segment.
+const VAR_RE =
+  /^([A-Za-z_][A-Za-z0-9_]*)(?:\.(?:(\d+)(?:\.([A-Za-z_][A-Za-z0-9_]*))?|([A-Za-z_][A-Za-z0-9_]*)(?:\.(\d+))?))?/;
+
+/** Split a var reference into its base name, pick index and accessor (either
+ *  order). `$outfit.0.SHOES` -> `{ base: "outfit", index: 0, axis: "SHOES" }`. */
+export function varAccessorParts(raw: string): { base: string; index?: number; axis?: string } {
+  const bare = raw.replace(/^\$/, "").trim();
+  const m = bare.match(VAR_RE);
+  if (!m || m[0].length !== bare.length || m[1] === undefined) return { base: bare };
+  const index = m[2] ?? m[5];
+  const axis = m[3] ?? m[4];
+  return {
+    base: m[1],
+    ...(index !== undefined ? { index: parseInt(index, 10) } : {}),
+    ...(axis !== undefined ? { axis } : {}),
+  };
+}
+
+/** Reduce a var reference to its BASE name: drop an optional leading `$`, a
+ *  `.K` pick index and an accessor. `$mood.0` -> `mood`; `$pose.prev` ->
+ *  `pose`; `$outfit.0.SHOES` -> `outfit`. Used by validation + conflict
+ *  scanning so an accessor resolves against the bound base var. */
 export function varBaseName(raw: string): string {
-  return raw.replace(/^\$/, "").replace(/\.neg$/, "").replace(/\.\d+$/, "").trim();
+  return varAccessorParts(raw).base;
+}
+
+/** Index of the `}` closing the `{` at `start`, or -1 when unclosed. */
+function matchingBrace(text: string, start: number): number {
+  let depth = 0;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (c === "{") depth++;
+    else if (c === "}") {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
 }
 
 export interface RichToken {
@@ -251,21 +303,22 @@ export function tokenizeRich(text: string): RichToken[] {
       continue;
     }
 
-    // -- Variable: $name or $name.K (SP2a list accessor) --------------------
+    // -- Variable: $name, plus at most one pick index and one accessor -----
+    // Either order: `$o.0.SHOES` and `$o.SHOES.0` name the same value. Mirrors
+    // the extension's `engine/syntax/tokenize.py:_VAR_RE`.
     if (ch === "$") {
       // `.match` (not `.exec`) keeps the matcher off the security-hook's radar
-      // while giving the same match-array shape. Group 2 = optional `.K` index.
-      // Group 3 = optional `.neg` (schema v8 negatives read).
-      const m = text
-        .slice(i + 1)
-        .match(/^([A-Za-z_][A-Za-z0-9_]*)(?:\.(\d+))?(\.neg(?![A-Za-z0-9_]))?/);
-      if (m) {
+      // while giving the same match-array shape.
+      const m = text.slice(i + 1).match(VAR_RE);
+      if (m && m[1] !== undefined) {
         flushText(i);
-        const raw =
-          "$" + m[1] + (m[2] !== undefined ? "." + m[2] : "") + (m[3] ?? "");
-        const meta: { name: string; index?: number; neg?: boolean } = { name: m[1] };
-        if (m[2] !== undefined) meta.index = parseInt(m[2], 10);
-        if (m[3] !== undefined) meta.neg = true;
+        const idx = m[2] ?? m[5];
+        const axis = m[3] ?? m[4];
+        const raw = "$" + m[0];
+        const meta: { name: string; index?: number; neg?: boolean; axis?: string } = { name: m[1] };
+        if (idx !== undefined) meta.index = parseInt(idx, 10);
+        if (axis !== undefined) meta.axis = axis;
+        if (axis === NEG_ACCESSOR) meta.neg = true;
         out.push({
           kind: "var",
           raw,
@@ -313,6 +366,25 @@ export function tokenizeRich(text: string): RichToken[] {
         continue;
       }
       // Not a ref -- fall through to text accumulation
+    }
+
+    // -- Math block: {= expression } (schema v14) ---------------------------
+    // Checked before picks, so a `|` inside is never a pick. Unclosed falls
+    // through to text.
+    if (ch === "{" && text[i + 1] === "=") {
+      const close = matchingBrace(text, i);
+      if (close !== -1) {
+        flushText(i);
+        out.push({
+          kind: "math",
+          raw: text.slice(i, close + 1),
+          start: i,
+          end: close + 1,
+          meta: { expr: text.slice(i + 2, close) },
+        });
+        i = close + 1;
+        continue;
+      }
     }
 
     // -- Brace block: {a|b|c} or {N$$sep$$a|b|c} ---------------------------

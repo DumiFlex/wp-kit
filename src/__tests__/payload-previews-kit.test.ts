@@ -50,6 +50,18 @@ describe("each preview kind renders from a small payload", () => {
     expect(w.find('[data-test="derivation-test"]').text()).toContain("colour");
     expect(w.find('[data-test="derivation-action"]').text()).toContain("SET");
   });
+  it("derivation marks a kept action, never a negative one", () => {
+    const inner = {
+      rules: [{
+        branches: [{ condition: { var: "count", op: "exists" }, action: { target_var: "count", mode: "replace", value: "{= $count + 1 }", keep: true } }],
+        else: { action: { target_var: "count", mode: "replace", value: "1", keep: true }, extra_actions: [{ target_var: "count", mode: "negative", value: "x", keep: true }] },
+      }],
+    };
+    const w = mount(DerivationPreview, { props: { payload: row("derivation", inner), inner, refMap } });
+    expect(w.findAll('[data-test="derivation-keep"]')).toHaveLength(2);
+    expect(w.find('[data-test="derivation-keep"]').text()).toContain("kept across frames");
+    expect(w.find(".wp-tv-scaf--math").exists()).toBe(true);
+  });
   it("constraint, naming the source from refNames", () => {
     const w = mount(ConstraintPreview, {
       props: { inner: FIXTURES.constraint.payload as Record<string, unknown>, refMap, refNames: { aaaa1111: "Palette" }, refGroups: {} },

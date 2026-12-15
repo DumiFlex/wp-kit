@@ -10,6 +10,7 @@ import { computed, ref } from "vue";
 import TokenizedValue from "./TokenizedValue.vue";
 import DerivationCondition from "./DerivationCondition.vue";
 import Disclosure from "./Disclosure.vue";
+import VisuallyHidden from "./VisuallyHidden.vue";
 import {
   derivationRules,
   varFlow,
@@ -150,6 +151,12 @@ function toggle(i: number): void {
                     :data-op="a.op"
                   >{{ opLabel(a.op, a.mode) }}</span>
                   <code class="wp-dv-target wp-derivation__target">{{ a.target }}</code>
+                  <span
+                    v-if="a.keep"
+                    class="wp-dv-keep"
+                    data-test="derivation-keep"
+                    title="Kept across frames: the next Loop frame starts with this value"
+                  ><span aria-hidden="true">↻</span><VisuallyHidden>kept across frames</VisuallyHidden></span>
                 </span>
                 <span class="wp-dv-val"><TokenizedValue
                   :value="a.value"
@@ -178,6 +185,12 @@ function toggle(i: number): void {
                     :data-op="a.op"
                   >{{ opLabel(a.op, a.mode) }}</span>
                   <code class="wp-dv-target wp-derivation__target">{{ a.target }}</code>
+                  <span
+                    v-if="a.keep"
+                    class="wp-dv-keep"
+                    data-test="derivation-keep"
+                    title="Kept across frames: the next Loop frame starts with this value"
+                  ><span aria-hidden="true">↻</span><VisuallyHidden>kept across frames</VisuallyHidden></span>
                 </span>
                 <span class="wp-dv-val"><TokenizedValue
                   :value="a.value"
@@ -320,6 +333,11 @@ function toggle(i: number): void {
   font-family: var(--wp-font-mono);
   font-size: 12px;
   color: var(--wp-success);
+}
+.wp-dv-keep {
+  margin-left: 4px;
+  font-size: 12px;
+  color: var(--wp-teal);
 }
 .wp-dv-val {
   font-family: var(--wp-font-mono);
