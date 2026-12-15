@@ -52,7 +52,7 @@ const refMap = computed<ReadonlyMap<string, string>>(() => props.uuidToName);
 type RenderItem =
   | { key: string; kind: "text" | "escape"; text: string }
   | { key: string; kind: "var"; label: string; neg: boolean }
-  | { key: string; kind: "scaf"; text: string; flavor: "brace" | "multi" }
+  | { key: string; kind: "scaf"; text: string; flavor: "brace" | "multi" | "math" }
   | { key: string; kind: "child"; value: string }
   | {
       key: string;
@@ -64,15 +64,16 @@ type RenderItem =
       excludeNull: boolean;
     };
 
-/** Var chip label: `$name` plus an optional `.K` list accessor (SP2a) and
- *  `.neg` negatives read (schema v8). */
+/** Var chip label: `$name` plus an optional `.K` list accessor (SP2a) and an
+ *  accessor: a tag axis or a reserved read (`.neg`, `.bool`, `.num`, `.prev`). */
 function varLabel(meta: RichToken["meta"]): string {
   const idx = meta?.index;
+  const axis = meta?.axis ?? (meta?.neg ? "neg" : undefined);
   return (
     "$" +
     (meta?.name ?? "") +
     (idx !== undefined ? "." + idx : "") +
-    (meta?.neg ? ".neg" : "")
+    (axis !== undefined ? "." + axis : "")
   );
 }
 
@@ -151,6 +152,12 @@ const items = computed<RenderItem[]>(() => {
       case "dp-multi":
         out.push(...expandBlock(token, "multi", multiPrefix(token.meta), key));
         break;
+      case "math":
+        // `{= … }`: the inside renders like any text, so its `$vars` chip.
+        out.push({ key: key + "-o", kind: "scaf", text: "{=", flavor: "math" });
+        out.push({ key: key + "-c", kind: "child", value: token.meta?.expr ?? "" });
+        out.push({ key: key + "-x", kind: "scaf", text: "}", flavor: "math" });
+        break;
       default:
         // Defensive: any future/unhandled kind still shows its raw text so
         // the lossless invariant holds visually.
@@ -183,7 +190,7 @@ const items = computed<RenderItem[]>(() => {
       <span
         v-else-if="item.kind === 'scaf'"
         class="wp-tv-scaf"
-        :class="item.flavor === 'multi' ? 'wp-tv-scaf--multi' : 'wp-tv-scaf--brace'"
+        :class="'wp-tv-scaf--' + item.flavor"
       >{{ item.text }}</span>
       <TokenizedValue
         v-else-if="item.kind === 'child'"
@@ -298,13 +305,18 @@ const items = computed<RenderItem[]>(() => {
 
 /* ── Brace / multi scaffolding ───────────────────────────────────────
  * Colour-only (no background, no box) — the bordered chips are the nested
- * arms. Brace = amber, multi = green. */
+ * arms. Brace = amber, multi = green, math `{= … }` = teal (as in the
+ * extension's editors). */
 .wp-tv-scaf--brace {
   color: var(--wp-warn);
   font-weight: 600;
 }
 .wp-tv-scaf--multi {
   color: var(--wp-kind-derivation);
+  font-weight: 600;
+}
+.wp-tv-scaf--math {
+  color: var(--wp-teal);
   font-weight: 600;
 }
 </style>

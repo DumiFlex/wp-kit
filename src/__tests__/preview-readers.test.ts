@@ -27,6 +27,12 @@ describe("preview readers", () => {
     expect(s.refs).toBe(1);
   });
 
+  it("scans the vars inside a math block, and its | is no pick", () => {
+    const s = scanText("{= $count.prev + $step | 2 }");
+    expect(s.vars).toEqual(["count", "step"]);
+    expect(s.picks).toBe(0);
+  });
+
   it("reads wildcard options and falls back to a flat tag axis", () => {
     const inner = {
       sub_categories: ["calm", "loud"],

@@ -120,4 +120,13 @@ describe("TokenizedValue", () => {
     expect(wrap.text()).toContain("$$");
     wrap.unmount();
   });
+
+  it("chips $x.prev / $x.num whole and draws a math block's scaffolding", () => {
+    const wrap = mount(TokenizedValue, { props: { value: "shot {= $count.prev + 1 } $size.num" } });
+    const chips = wrap.findAll(".wp-tv-var").map((c) => c.text());
+    expect(chips).toEqual(["$count.prev", "$size.num"]);
+    expect(wrap.findAll(".wp-tv-scaf--math").map((c) => c.text())).toEqual(["{=", "}"]);
+    expect(wrap.text()).not.toContain(".prev .");
+    wrap.unmount();
+  });
 });

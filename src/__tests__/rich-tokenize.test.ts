@@ -207,9 +207,9 @@ describe("tokenizeRich — $var.neg (schema v8)", () => {
     expect(b).toMatchObject({ raw: "$pal.1.neg", meta: { name: "pal", index: 1, neg: true } });
   });
 
-  it("leaves .negative and similar words alone", () => {
+  it("reads .negative as a tag axis, not a negatives read (as the engine does)", () => {
     const [a] = tokenizeRich("$mood.negative");
-    expect(a).toMatchObject({ raw: "$mood" });
+    expect(a).toMatchObject({ raw: "$mood.negative", meta: { name: "mood", axis: "negative" } });
     expect(a?.meta?.neg).toBeUndefined();
   });
 
@@ -218,3 +218,35 @@ describe("tokenizeRich — $var.neg (schema v8)", () => {
     expect(varBaseName("$pal.1.neg")).toBe("pal");
   });
 });
+
+describe("tokenizeRich: math blocks and accessors", () => {
+  it("reads {= … } as one math token, so a | inside is no pick", () => {
+    const t = tokenizeRich("shot {= $n | 2 } now");
+    expect(t.map((x) => x.kind)).toEqual(["text", "math", "text"]);
+    expect(t[1]?.meta?.expr).toBe(" $n | 2 ");
+    expect(t.map((x) => x.raw).join("")).toBe("shot {= $n | 2 } now");
+  });
+
+  it("leaves an unclosed math block as text", () => {
+    expect(tokenizeRich("{= 1 + 2").every((x) => x.kind !== "math")).toBe(true);
+  });
+
+  it("reads .prev, .num, .bool and tag axes as part of the var", () => {
+    for (const acc of ["prev", "num", "bool", "SHOES"]) {
+      const t = tokenizeRich(`a $x.${acc} b`);
+      expect(t[1]).toMatchObject({ kind: "var", raw: `$x.${acc}`, meta: { name: "x", axis: acc } });
+    }
+    expect(tokenizeRich("$o.0.SHOES")[0]?.meta).toMatchObject({ name: "o", index: 0, axis: "SHOES" });
+    expect(tokenizeRich("$o.SHOES.0")[0]?.meta).toMatchObject({ name: "o", index: 0, axis: "SHOES" });
+    expect(tokenizeRich("$pose.neg")[0]?.meta).toMatchObject({ name: "pose", axis: "neg", neg: true });
+    // A second index or axis stays text.
+    expect(tokenizeRich("$o.0.1").map((x) => x.raw)).toEqual(["$o.0", ".1"]);
+  });
+
+  it("varBaseName drops any accessor", () => {
+    expect(varBaseName("$pose.prev")).toBe("pose");
+    expect(varBaseName("$outfit.0.SHOES")).toBe("outfit");
+    expect(varBaseName("weird name")).toBe("weird name");
+  });
+});
+
