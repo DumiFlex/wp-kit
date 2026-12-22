@@ -1,0 +1,29 @@
+# Weekly dependency updates, grouped so they arrive as a few PRs. Feature work
+# lands on `dev`, so updates target it too. The kit ships no runtime
+# dependencies (vue and primeicons are peers), so these only touch the tools
+# it is linted, tested and shown with.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      development:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]

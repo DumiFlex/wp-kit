@@ -338,7 +338,7 @@ describe("ImageGrid natural shape", () => {
     mounted.push(w);
     const list = w.get(".wp-image-grid__list");
     expect(list.attributes("data-aspect")).toBe("auto");
-    expect(list.attributes("style")).toContain("repeat(1, minmax(0, 1fr))");
+    expect(list.attributes("style")).toMatch(/repeat\(1, minmax\(0(px)?, 1fr\)\)/);
     expect(w.find(".wp-image-grid__hint").exists()).toBe(true);
     await w.get("img").trigger("error");
     expect(w.emitted("error")?.[0]).toEqual([0]);
