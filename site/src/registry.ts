@@ -303,6 +303,11 @@ export const KIT_ENTRIES: KitEntry[] = [
     instead: "A list with its own dots and connecting line.",
   },
   {
+    id: "flow-map", name: "FlowMap", group: "display", file: "src/FlowMap.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["extension"],
+    use: "What leads to what, as a map: boxes in columns joined by labelled lines, such as a pack plan's items and the rules between them. It lays itself out from nodes and edges, fills its width and scrolls past it. A click selects a box (v-model:selected) and its lines stand out; a click on a label emits edge.",
+    instead: "Boxes and an inline <svg> placed by hand.",
+  },
+  {
     id: "diff-view", name: "DiffView", group: "display", file: "src/DiffView.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
     use: "What changed between two texts, by words (an option, a template), by tags (a prompt's comma list: a rewritten tag reads as one out, one in) or by lines (a pack, JSON). Removed is struck through on red, added is on green, and screen readers hear \"removed\"/\"added\". layout=\"split\" puts Before and After side by side. marks colour ranges of the before text in a third colour (tone info/accent/success/warn/danger, or any CSS colour, with a hover label) for what a change hinged on.",
     instead: "Two text boxes next to each other, or colour alone marking the change.",
