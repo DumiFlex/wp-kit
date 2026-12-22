@@ -89,7 +89,8 @@ describe("layout-batch", () => {
   });
 
   it("keeps going past a task that throws, and reports the error afterwards", () => {
-    vi.useFakeTimers();
+    // Only the timers: the frame stays the stub above.
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const log: string[] = [];
     queueLayout({}, { measure: () => { throw new Error("boom"); } });
     queueLayout({}, { measure: () => log.push("m"), apply: () => log.push("a") });

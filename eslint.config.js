@@ -64,7 +64,7 @@ export default [
     // Makes `<!-- eslint-disable-next-line … -->` in templates work.
     processor: vue.processors[".vue"],
     rules: {
-      ...vue.configs["vue3-recommended"].rules,
+      ...vue.configs.recommended.rules,
       "vue/comment-directive": "error",
       ...a11y.configs.recommended.rules,
       // Errors, as in the extension's lint ratchet (see no-non-null-assertion).
