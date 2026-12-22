@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.28.0](https://github.com/DumiFlex/wp-kit/compare/v0.27.3...v0.28.0) (2026-12-22)
+
+
+### Features
+
+* add FlowMap, boxes in columns joined by labelled lines ([#231](https://github.com/DumiFlex/wp-kit/issues/231)) ([7912448](https://github.com/DumiFlex/wp-kit/commit/791244865a80ef1a44b6f37d61d3da77cb7e649f))
+* offer every PrimeIcons 8.1 glyph, and keep the dev tools current with Dependabot ([#232](https://github.com/DumiFlex/wp-kit/issues/232)) ([6861e0a](https://github.com/DumiFlex/wp-kit/commit/6861e0ad0d3095cbd81ed770268312165f192ae2))
+
 ## [0.27.3](https://github.com/DumiFlex/wp-kit/compare/v0.27.2...v0.27.3) (2026-12-15)
 
 
