@@ -314,8 +314,13 @@ export const KIT_ENTRIES: KitEntry[] = [
   },
   {
     id: "image-grid", name: "ImageGrid", group: "display", file: "src/ImageGrid.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
-    use: "A grid of image tiles that fills its width: run outputs, frames, community previews. A click opens the Lightbox; selectable puts a check box on each tile with v-model:selected holding the ids. A tile without a src shimmers while it loads.",
+    use: "A grid of image tiles that fills its width: run outputs, frames, community previews. A click opens the Lightbox; selectable puts a check box on each tile with v-model:selected holding the ids. A tile without a src shimmers while it loads; one with a cover stays blurred until Show.",
     instead: "A flex wrap of <img> tags with its own zoom overlay.",
+  },
+  {
+    id: "sensitive-cover", name: "SensitiveCover", group: "display", file: "src/SensitiveCover.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["community"],
+    use: "Adult text or pictures behind a blur until someone presses Show. While covered, what's inside can't be focused or read out. Give a picture a tiny copy in the preview slot, so the real one loads only when shown.",
+    instead: "A CSS blur over content that a screen reader and Tab still reach.",
   },
   {
     id: "visually-hidden", name: "VisuallyHidden", group: "display", file: "src/VisuallyHidden.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["extension"],
@@ -520,7 +525,12 @@ export const KIT_ENTRIES: KitEntry[] = [
   },
   {
     id: "post-card", name: "PostCard", group: "pieces", file: "src/PostCard.vue", surfaces: ["manager", "community"], usedBy: ["community"],
-    use: "A community post in a grid: type stripe and chip, badges, version, slug, bundle contents, a few sample values (`samples`), description, tags, stars, downloads and when it changed. The whole card is a link; pass the app's router link as `as`.",
+    use: "A community post in a grid: type and what it holds, title, description, author, stars and downloads. On top up to three example pictures (each `covered` on its own); without any, a look inside drawn for the type: options, values, template, rules or a bundle's items. `post-card.ts` has the data types, `postTitle` and `postSummary`; lay cards out in a `.wp-post-grid`. The whole card is a link; pass the app's router link as `as`.",
+  },
+  {
+    id: "bottom-nav", name: "BottomNav", group: "layout", file: "src/BottomNav.vue", surfaces: ["community"], usedBy: ["community"],
+    use: "The main places of a page as a bar at the bottom of a phone screen: icon over label, the current one lit, an optional count. An item with a `link` is a link (hand it the app's router link as `as`), one without emits `select`. It stays at the bottom while the page scrolls; show it only at phone widths.",
+    instead: "A hamburger menu for three to five places, or tabs glued to the bottom.",
   },
   {
     id: "star-button", name: "StarButton", group: "pieces", file: "src/StarButton.vue", surfaces: ["manager", "community"], usedBy: ["community"],
@@ -542,7 +552,7 @@ export const KIT_ENTRIES: KitEntry[] = [
   },
   {
     id: "post-grid-skeleton", name: "PostGridSkeleton", group: "pieces", file: "src/PostGridSkeleton.vue", surfaces: ["manager", "community"], usedBy: ["community"],
-    use: "A grid of PostCards while its first page loads: card-sized blocks of mixed heights in the same masonry columns. count sets how many; label is read once to screen readers (\"\" inside another skeleton).",
+    use: "A grid of PostCards while its first page loads: card-sized blocks in the same grid (`.wp-post-grid`, post-grid.css). count sets how many; label is read once to screen readers (\"\" inside another skeleton).",
     instead: "A spinner over an empty grid, or Skeleton blocks laid out per page.",
   },
   {
@@ -582,6 +592,8 @@ export const KIT_EXAMPLES: Record<string, string> = {
   "tokenized-value": `<TokenizedValue value="a {calm|fierce} $mood @{1a2b3c4d}" :uuid-to-name="names" />`,
   "constraint-matrix-preview": `<ConstraintMatrixPreview :rows :cols :matrix :source-groups :target-groups :exceptions source-name="species" target-name="temperament" target-select="next 2" :ref-map="names" />`,
   "post-card": `<PostCard :as="RouterLink" :to="\`/p/\${post.slug}\`" :post="card" />`,
+  "bottom-nav": `<BottomNav label="Main" :as="RouterLink" :items="[{ id: 'browse', label: 'Browse', icon: 'th-large', link: { to: '/browse' } }]" current="browse" @select="act" />`,
+  "sensitive-cover": `<SensitiveCover v-model:covered="covered" label="Explicit text" rehide>\n  <p>{{ post.description }}</p>\n</SensitiveCover>`,
   "star-button": `<StarButton :starred="starred" :count="12" @toggle="star" />`,
   "bookmark-button": `<BookmarkButton :bookmarked="saved" @toggle="bookmark" />`,
   "payload-preview": `<PayloadPreview :payload="version.payload" :ref-names="names" :ref-groups="groups" />`,

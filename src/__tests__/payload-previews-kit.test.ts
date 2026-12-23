@@ -115,7 +115,7 @@ describe("kind and mode helpers", () => {
 describe("post loading shapes", () => {
   it("draws the grid's cards and says loading once", () => {
     const w = mount(PostGridSkeleton, { props: { count: 4 } });
-    expect(w.findAll(".wp-post-grid-skeleton__card")).toHaveLength(4);
+    expect(w.findAll(".wp-post-grid__blank")).toHaveLength(4);
     expect(w.findAll('[role="status"]')).toHaveLength(1);
     expect(mount(PostGridSkeleton, { props: { label: "" } }).find('[role="status"]').exists()).toBe(false);
   });

@@ -16,6 +16,11 @@ updates:
     groups:
       development:
         update-types: [minor, patch]
+    # The Node types follow the Node version the repo runs on (.node-version),
+    # so a new major is bumped by hand together with it.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

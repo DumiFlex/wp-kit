@@ -69,7 +69,7 @@ export const LOCAL_TOKENS = ["--wp-hsv-hue", "--wp-flash-color", "--wp-banner-o"
 
 /** Pieces that need a page with src/theme/ loaded (not the canvas). */
 export const PAGE_PIECES = [
-  "BundleMeta.vue", "ConstraintMatrixPreview.vue", "PostCard.vue", "TokenizedValue.vue",
+  "BottomNav.vue", "BundleMeta.vue", "ConstraintMatrixPreview.vue", "PostCard.vue", "TokenizedValue.vue",
   "Card.vue", "ChoiceCards.vue",
   "DataTable.vue", "Drawer.vue", "Field.vue",
   "ListFilter.vue", "RelativeDate.vue", "Select.vue", "ToastHost.vue", "UsageCard.vue",
