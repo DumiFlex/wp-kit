@@ -39,6 +39,10 @@ const cards: PostCardData[] = [
     description: "Wizards carry staves, knights carry swords.",
     preview: { rows: [{ name: "knight", rel: "exclude", text: "staff" }, { name: "wizard", rel: "boost", text: "staff" }], total: 6 },
   },
+  {
+    slug: "aspen/two-pass-portrait", title: "Two-pass portrait", kind: "workflow", stars: 6, downloads: 54, description: "Draws small, then sharpens.",
+    preview: { rows: [{ text: "KSampler" }, { text: "CLIPTextEncode" }, { text: "WP_Context" }], total: 14 },
+  },
   { slug: "kestrel/old-rules", kind: "module", subtype: "wildcard", stars: 0, downloads: 3, deleted: true },
 ];
 const explicit: PostCardData = {

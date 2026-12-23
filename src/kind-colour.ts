@@ -7,7 +7,8 @@
  *   <Chip :color="kindColour(itemType(post.kind, post.subtype))">{{ itemType(post.kind, post.subtype) }}</Chip>
  */
 export type ModuleSubtype = "fixed_values" | "combine" | "wildcard" | "constraint" | "derivation";
-export type ItemType = ModuleSubtype | "bundle";
+/** `workflow` is a shared ComfyUI workflow: a post, never a library item. */
+export type ItemType = ModuleSubtype | "bundle" | "workflow";
 
 const COLOURS: Record<ItemType, string> = {
   fixed_values: "var(--wp-kind-fixed)",
@@ -16,12 +17,13 @@ const COLOURS: Record<ItemType, string> = {
   constraint: "var(--wp-kind-constraint)",
   derivation: "var(--wp-kind-derivation)",
   bundle: "var(--wp-bundle-default)",
+  workflow: "var(--wp-info)",
 };
 
 /** A post or library item's type. A module with no subtype reads as
  *  `fixed_values` (the oldest type); a `"bundle"` subtype reads as a bundle. */
-export function itemType(kind: "module" | "bundle", subtype?: ItemType | null): ItemType {
-  return kind === "bundle" ? "bundle" : (subtype ?? "fixed_values");
+export function itemType(kind: "module" | "bundle" | "workflow", subtype?: ItemType | null): ItemType {
+  return kind !== "module" ? kind : (subtype ?? "fixed_values");
 }
 
 export function kindColour(type: ItemType): string {
@@ -37,6 +39,7 @@ const ICONS: Record<ItemType | SourceKind, string> = {
   derivation: "arrow-right-arrow-left",
   constraint: "filter",
   bundle: "box",
+  workflow: "sitemap",
   template: "file-edit",
   category: "bookmark",
   injector: "sign-in",

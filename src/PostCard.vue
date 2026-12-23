@@ -4,7 +4,7 @@
  * author, stars and downloads. On top a strip of up to three example pictures;
  * a post without any shows a look inside instead, drawn for its type (a
  * wildcard's options, a fixed value's variables, a combine's template, a
- * derivation's or constraint's rules, a bundle's items).
+ * derivation's or constraint's rules, a bundle's items, a workflow's nodes).
  *
  * `covered` blurs the words the author wrote (an explicit post for someone who
  * picked Blur); the post's own page offers to show them. A picture is blurred
@@ -118,6 +118,7 @@ function rowColour(rowType: string | undefined): string | undefined {
             <template v-else-if="type === 'constraint'">
               {{ r.name }} <span class="wp-post-card__rel">{{ relationWords(r.rel) }}</span> {{ r.text }}
             </template>
+            <template v-else-if="type === 'workflow'">{{ r.text }}</template>
             <template v-else>
               <Icon :name="kindIcon(r.type ?? '')" :size="11" :style="{ color: rowColour(r.type) }" />{{ r.text }}
             </template>
