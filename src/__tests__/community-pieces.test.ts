@@ -6,7 +6,9 @@ import { mount } from "@vue/test-utils";
 import BookmarkButton from "../BookmarkButton.vue";
 import Chip from "../Chip.vue";
 import BundleMeta from "../BundleMeta.vue";
-import PostCard, { type PostCardData } from "../PostCard.vue";
+import BottomNav from "../BottomNav.vue";
+import PostCard from "../PostCard.vue";
+import { postSummary, type PostCardData, type PostPreviewRow } from "../post-card";
 import { itemType, kindColour } from "../kind-colour";
 import StarButton from "../StarButton.vue";
 
@@ -16,8 +18,6 @@ const post: PostCardData = {
   subtype: "wildcard",
   stars: 1234,
   downloads: 56,
-  updatedAt: new Date().toISOString(),
-  tags: ["a", "b", "c", "d", "e", "f"],
 };
 
 describe("kind colour", () => {
@@ -45,18 +45,65 @@ describe("BundleMeta", () => {
 });
 
 describe("PostCard", () => {
-  it("shows its kind, rating and Featured as plain Chips", () => {
-    const w = mount(PostCard, { props: { post: { ...post, rating: "nsfw", featured: true } } });
-    const chips = w.findAll(".wp-post-card__badges .wp-chip");
-    expect(chips.map((c) => c.text())).toEqual(["wildcard", "Explicit", "Featured"]);
-    expect(chips[1]?.classes()).toContain("wp-chip--danger");
-    expect(chips[2]?.classes()).toContain("wp-chip--warn");
+  const card = (over: Partial<PostCardData> = {}, props: Record<string, unknown> = {}) => mount(PostCard, { props: { post: { ...post, ...over }, ...props } });
+
+  it("shows its type, title, author and counts, without the slug", () => {
+    const w = card({ title: "Warm Palette", preview: { rows: [{ text: "amber" }], total: 24 } });
+    expect(w.find(".wp-post-card__type").text()).toBe("Wildcard");
+    expect(w.find(".wp-post-card__holds").text()).toBe("24 options");
+    expect(w.find(".wp-post-card__title").text()).toBe("Warm Palette");
+    expect(w.find(".wp-post-card__owner").text()).toBe("dumi");
+    expect(w.text()).toContain((1234).toLocaleString());
+    expect(w.text()).not.toContain("dumi/warm-palette");
   });
 
-  it("shows up to four sample values on one line, skipping blanks", () => {
-    const w = mount(PostCard, { props: { post: { ...post, samples: ["rim light", " ", "neon", "glow", "fog", "haze"] } } });
-    expect(w.findAll(".wp-post-card__sample").map((s) => s.text())).toEqual(["rim light", "neon", "glow", "fog"]);
-    expect(mount(PostCard, { props: { post } }).find(".wp-post-card__samples").exists()).toBe(false);
+  it("makes the slug readable when a post has no title", () => {
+    expect(card().find(".wp-post-card__title").text()).toBe("Warm palette");
+    expect(card({ title: "  " }).find(".wp-post-card__title").text()).toBe("Warm palette");
+  });
+
+  it("shows rating and Featured as Chips, and none for a plain post", () => {
+    const chips = card({ rating: "nsfw", featured: true }).findAll(".wp-chip");
+    expect(chips.map((c) => c.text())).toEqual(["Explicit", "Featured"]);
+    expect(chips[0]?.classes()).toContain("wp-chip--danger");
+    expect(card({ rating: "sfw" }).find(".wp-post-card__badges").exists()).toBe(false);
+  });
+
+  it("draws a wildcard's options and how many more there are", () => {
+    const w = card({ preview: { rows: [{ text: "rim light" }, { text: " " }, { text: "neon" }], total: 9 } });
+    expect(w.findAll(".wp-post-card__option").map((s) => s.text())).toEqual(["rim light", "neon"]);
+    expect(w.find(".wp-post-card__more").text()).toBe("+7");
+    expect(card().find(".wp-post-card__inside").exists()).toBe(false);
+  });
+
+  it("draws every other type in its own words", () => {
+    const inside = (subtype: PostCardData["subtype"], rows: PostPreviewRow[]) =>
+      card({ subtype, preview: { rows, total: rows.length } }).find(".wp-post-card__inside");
+    expect(inside("fixed_values", [{ name: "style", text: "oil" }]).find("li").text()).toBe("$styleoil");
+    const combine = inside("combine", [{ text: "a $mood, $hero.num" }]);
+    expect(combine.findAll(".wp-post-card__var").map((v) => v.text())).toEqual(["$mood", "$hero.num"]);
+    const rules = inside("derivation", [{ name: "$mood is calm", text: "$light becomes soft" }, { text: "$light becomes hard" }]).findAll("li");
+    expect(rules[0]?.text()).toBe("if $mood is calm, $light becomes soft");
+    expect(rules[1]?.text()).toBe("otherwise $light becomes hard");
+    expect(inside("constraint", [{ name: "knight", rel: "exclude", text: "wand" }]).find("li").text()).toBe("knight never with wand");
+  });
+
+  it("lists a bundle's items with their icons", () => {
+    const w = card({ kind: "bundle", preview: { rows: [{ text: "Class", type: "wildcard" }, { text: "Gear fits", type: "constraint" }], total: 2, counts: { wildcard: 1, constraint: 1 } } });
+    expect(w.findAll("li").map((l) => l.text())).toEqual(["Class", "Gear fits"]);
+    expect(w.find("li .pi-sparkles").exists()).toBe(true);
+    expect(w.find(".wp-post-card__holds").text()).toBe("1 wildcard, 1 constraint");
+  });
+
+  it("draws up to three pictures in place of the preview, a covered one without its words", () => {
+    const pic = { src: "/a.webp", alt: "A knight" };
+    const w = card({ pictures: [pic, { src: "/blur.webp", alt: "Hidden", covered: true }, pic, pic], preview: { rows: [{ text: "x" }], total: 1 } });
+    const imgs = w.findAll("img");
+    expect(imgs).toHaveLength(3);
+    expect(imgs[0]?.attributes("alt")).toBe("A knight");
+    expect(imgs[1]?.attributes("alt")).toBe("");
+    expect(w.findAll(".wp-post-card__pic-off")).toHaveLength(1);
+    expect(w.find(".wp-post-card__inside").exists()).toBe(false);
   });
 
   it("is an <a> by default and passes href through", () => {
@@ -92,26 +139,46 @@ describe("PostCard", () => {
     expect(clicks).toBe(1);
   });
 
-  it("shows four tags and a +N chip, the slug parts and the counts", () => {
-    const w = mount(PostCard, { props: { post } });
-    const tags = w.findAll(".wp-post-card__tags .wp-chip");
-    expect(tags).toHaveLength(5);
-    expect(tags[4]?.text()).toBe("+2");
-    expect(w.find(".wp-post-card__owner").text()).toBe("dumi");
-    expect(w.text()).toContain((1234).toLocaleString());
-  });
-
-  it("marks a deleted post and drops the version chip for it", () => {
-    const w = mount(PostCard, { props: { post: { ...post, deleted: true, version: 4 } } });
+  it("marks a deleted post", () => {
+    const w = card({ deleted: true });
     expect(w.attributes("data-deleted")).toBe("true");
-    expect(w.text()).toContain("deleted");
-    expect(w.text()).not.toContain("v4");
+    expect(w.text()).toContain("Deleted");
   });
+});
 
-  it("shows bundle contents only for a bundle", () => {
-    const bundle = { ...post, kind: "bundle" as const, bundleModules: { count: 2, names: ["a", "b"] } };
-    expect(mount(PostCard, { props: { post: bundle } }).findComponent(BundleMeta).exists()).toBe(true);
-    expect(mount(PostCard, { props: { post: { ...post, bundleModules: bundle.bundleModules } } }).findComponent(BundleMeta).exists()).toBe(false);
+describe("postSummary", () => {
+  it("counts what the type holds", () => {
+    const p = (total: number) => ({ rows: [], total });
+    expect(postSummary("fixed_values", p(1))).toBe("1 value");
+    expect(postSummary("combine", p(2))).toBe("2 variables");
+    expect(postSummary("derivation", p(3))).toBe("3 rules");
+    expect(postSummary("wildcard", null)).toBe("");
+    expect(postSummary("wildcard", p(0))).toBe("");
+  });
+  it("counts a bundle's items when it mixes many types or has unknown ones", () => {
+    expect(postSummary("bundle", { rows: [], total: 6, counts: { wildcard: 4, constraint: 1, combine: 1 } })).toBe("6 items");
+    expect(postSummary("bundle", { rows: [], total: 3, counts: { wildcard: 2, mystery: 1 } })).toBe("3 items");
+  });
+});
+
+describe("BottomNav", () => {
+  const items = [
+    { id: "browse", label: "Browse", icon: "th-large", link: { href: "/browse" } },
+    { id: "me", label: "Library", icon: "bookmark", link: { href: "/me" }, count: 3 },
+  ];
+  it("links each place and marks the current one", () => {
+    const w = mount(BottomNav, { props: { items, current: "me", label: "Main" } });
+    const links = w.findAll("a");
+    expect(links.map((l) => l.attributes("href"))).toEqual(["/browse", "/me"]);
+    expect(links[0]?.attributes("aria-current")).toBeUndefined();
+    expect(links[1]?.attributes("aria-current")).toBe("page");
+    expect(w.attributes("aria-label")).toBe("Main");
+    expect(links[1]?.text()).toContain("3");
+  });
+  it("draws a button that emits for an item without a link", async () => {
+    const w = mount(BottomNav, { props: { items: [{ id: "share", label: "Share", icon: "plus" }], label: "Main" } });
+    await w.get("button").trigger("click");
+    expect(w.emitted("select")).toEqual([["share"]]);
   });
 });
 
