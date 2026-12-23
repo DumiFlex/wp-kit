@@ -184,7 +184,9 @@ function onKeydown(ev: KeyboardEvent): void {
   background: var(--wp-bg);
 }
 @media (max-width: 640px) {
-  .wp-modal__head, .wp-modal__body, .wp-modal__body--flush { padding: 0; }
-.wp-modal__foot { padding-left: var(--wp-space-5); padding-right: var(--wp-space-5); }
+  .wp-modal__head, .wp-modal__body:not(.wp-modal__body--flush), .wp-modal__foot {
+    padding-left: var(--wp-space-4);
+    padding-right: var(--wp-space-4);
+  }
 }
 </style>
