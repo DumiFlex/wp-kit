@@ -51,7 +51,8 @@ describe("kit site coverage", () => {
 });
 
 describe("kit site", () => {
-  it("draws every entry with its demo", () => {
+  // Mounts the whole site, every demo at once: over 5 s on a busy CI machine.
+  it("draws every entry with its demo", { timeout: 20_000 }, () => {
     const wrapper = mount(App, { attachTo: document.body });
     for (const e of KIT_ENTRIES) {
       expect(wrapper.find(`[data-kit-entry="${e.id}"]`).exists(), e.id).toBe(true);

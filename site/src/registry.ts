@@ -314,8 +314,13 @@ export const KIT_ENTRIES: KitEntry[] = [
   },
   {
     id: "image-grid", name: "ImageGrid", group: "display", file: "src/ImageGrid.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
-    use: "A grid of image tiles that fills its width: run outputs, frames, community previews. A click opens the Lightbox; selectable puts a check box on each tile with v-model:selected holding the ids. A tile without a src shimmers while it loads.",
+    use: "A grid of image tiles that fills its width: run outputs, frames, community previews. A click opens the Lightbox; selectable puts a check box on each tile with v-model:selected holding the ids. A tile without a src shimmers while it loads; one with a cover stays blurred until Show.",
     instead: "A flex wrap of <img> tags with its own zoom overlay.",
+  },
+  {
+    id: "sensitive-cover", name: "SensitiveCover", group: "display", file: "src/SensitiveCover.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["community"],
+    use: "Adult text or pictures behind a blur until someone presses Show. While covered, what's inside can't be focused or read out. Give a picture a tiny copy in the preview slot, so the real one loads only when shown.",
+    instead: "A CSS blur over content that a screen reader and Tab still reach.",
   },
   {
     id: "visually-hidden", name: "VisuallyHidden", group: "display", file: "src/VisuallyHidden.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["extension"],
@@ -520,7 +525,7 @@ export const KIT_ENTRIES: KitEntry[] = [
   },
   {
     id: "post-card", name: "PostCard", group: "pieces", file: "src/PostCard.vue", surfaces: ["manager", "community"], usedBy: ["community"],
-    use: "A community post in a grid: type stripe and chip, badges, version, slug, bundle contents, a few sample values (`samples`), description, tags, stars, downloads and when it changed. The whole card is a link; pass the app's router link as `as`.",
+    use: "A community post in a grid: type stripe and chip, badges, version, slug, bundle contents, a few sample values (`samples`), description (both blurred with `covered`), tags, stars, downloads and when it changed. The whole card is a link; pass the app's router link as `as`.",
   },
   {
     id: "star-button", name: "StarButton", group: "pieces", file: "src/StarButton.vue", surfaces: ["manager", "community"], usedBy: ["community"],
@@ -582,6 +587,7 @@ export const KIT_EXAMPLES: Record<string, string> = {
   "tokenized-value": `<TokenizedValue value="a {calm|fierce} $mood @{1a2b3c4d}" :uuid-to-name="names" />`,
   "constraint-matrix-preview": `<ConstraintMatrixPreview :rows :cols :matrix :source-groups :target-groups :exceptions source-name="species" target-name="temperament" target-select="next 2" :ref-map="names" />`,
   "post-card": `<PostCard :as="RouterLink" :to="\`/p/\${post.slug}\`" :post="card" />`,
+  "sensitive-cover": `<SensitiveCover v-model:covered="covered" label="Explicit text" rehide>\n  <p>{{ post.description }}</p>\n</SensitiveCover>`,
   "star-button": `<StarButton :starred="starred" :count="12" @toggle="star" />`,
   "bookmark-button": `<BookmarkButton :bookmarked="saved" @toggle="bookmark" />`,
   "payload-preview": `<PayloadPreview :payload="version.payload" :ref-names="names" :ref-groups="groups" />`,

@@ -45,10 +45,10 @@ describe("BundleMeta", () => {
 });
 
 describe("PostCard", () => {
-  it("shows its kind, NSFW and Featured as plain Chips", () => {
+  it("shows its kind, rating and Featured as plain Chips", () => {
     const w = mount(PostCard, { props: { post: { ...post, rating: "nsfw", featured: true } } });
     const chips = w.findAll(".wp-post-card__badges .wp-chip");
-    expect(chips.map((c) => c.text())).toEqual(["wildcard", "NSFW", "Featured"]);
+    expect(chips.map((c) => c.text())).toEqual(["wildcard", "Explicit", "Featured"]);
     expect(chips[1]?.classes()).toContain("wp-chip--danger");
     expect(chips[2]?.classes()).toContain("wp-chip--warn");
   });
