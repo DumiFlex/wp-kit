@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.29.0](https://github.com/DumiFlex/wp-kit/compare/v0.28.0...v0.29.0) (2026-12-23)
+
+
+### Features
+
+* **post-card:** pictures, a title and a look inside for every kind; BottomNav ([#239](https://github.com/DumiFlex/wp-kit/issues/239)) ([b280c87](https://github.com/DumiFlex/wp-kit/commit/b280c87e031076d23c81aa41ee478bf3cc7bbd91))
+* ratings with a middle level, and a cover for sensitive content ([#238](https://github.com/DumiFlex/wp-kit/issues/238)) ([b3dda49](https://github.com/DumiFlex/wp-kit/commit/b3dda491959aa05a675a7d3b52d60bb77572023a))
+
 ## [0.28.0](https://github.com/DumiFlex/wp-kit/compare/v0.27.3...v0.28.0) (2026-12-22)
 
 
