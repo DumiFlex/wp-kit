@@ -1,9 +1,12 @@
 <script setup lang="ts">
 /**
- * A community post as a card: type chip, NSFW / Featured / recommended
+ * A community post as a card: type chip, rating / Featured / recommended
  * badges, version, `owner/name` slug, bundle contents, a few sample values
  * from the pack, description, up to four tags, then stars, downloads and when it was updated. A coloured stripe
  * on top says the type; a featured card is tinted, a deleted one faded.
+ *
+ * `covered` blurs the words the author wrote and rolls (an explicit post for
+ * someone who picked Blur); the post's own page offers to show them.
  *
  * The whole card is one link. It renders an `<a>` by default; pass the app's
  * router link as `as` (and its `to`) so the kit never imports a router:
@@ -18,6 +21,7 @@ import Icon from "./Icon.vue";
 import Chip from "./Chip.vue";
 import { itemType, kindColour, type ItemType } from "./kind-colour";
 import RelativeDate from "./RelativeDate.vue";
+import { RATING_LABEL, RATING_TONE, type Rating } from "./rating";
 
 export interface PostCardData {
   /** `owner/name`. */
@@ -30,7 +34,7 @@ export interface PostCardData {
   downloads: number;
   /** ISO time of the last update. */
   updatedAt: string;
-  rating?: "sfw" | "nsfw" | undefined;
+  rating?: Rating | undefined;
   featured?: boolean | undefined;
   /** The latest version is marked recommended. */
   recommended?: boolean | undefined;
@@ -46,9 +50,11 @@ const props = withDefaults(defineProps<{
   post: PostCardData;
   /** The viewer starred it: the star in the footer fills. */
   starred?: boolean | undefined;
+  /** Blur the description and sample values. */
+  covered?: boolean | undefined;
   /** Element or component for the link, e.g. the app's RouterLink. */
   as?: string | Component | undefined;
-}>(), { starred: false, as: "a" });
+}>(), { starred: false, covered: false, as: "a" });
 
 const type = computed(() => itemType(props.post.kind, props.post.subtype));
 const owner = computed(() => props.post.slug.split("/")[0]);
@@ -68,7 +74,7 @@ const samples = computed(() => (props.post.samples ?? []).filter((v) => v.trim()
     <div class="wp-post-card__top">
       <div class="wp-post-card__badges">
         <Chip :color="kindColour(type)">{{ type }}</Chip>
-        <Chip v-if="post.rating === 'nsfw'" tone="danger">NSFW</Chip>
+        <Chip v-if="post.rating && post.rating !== 'sfw'" :tone="RATING_TONE[post.rating]">{{ RATING_LABEL[post.rating] }}</Chip>
         <Chip v-if="post.featured" tone="warn" icon="star-fill">Featured</Chip>
         <Chip v-if="post.recommended" tone="success" dot>recommended</Chip>
       </div>
@@ -86,7 +92,13 @@ const samples = computed(() => (props.post.samples ?? []).filter((v) => v.trim()
       :names="post.bundleModules.names"
     />
 
-    <p v-if="samples.length" class="wp-post-card__samples" :title="samples.join(' · ')">
+    <p
+      v-if="samples.length"
+      class="wp-post-card__samples"
+      :title="covered ? undefined : samples.join(' · ')"
+      :data-covered="covered || undefined"
+      :aria-hidden="covered || undefined"
+    >
       <span class="wp-post-card__samples-k">Rolls</span>
       <template v-for="(v, i) in samples" :key="i">
         <span v-if="i" class="wp-post-card__samples-sep" aria-hidden="true"> · </span>
@@ -94,7 +106,7 @@ const samples = computed(() => (props.post.samples ?? []).filter((v) => v.trim()
       </template>
     </p>
 
-    <p v-if="post.description" class="wp-post-card__desc">{{ post.description }}</p>
+    <p v-if="post.description" class="wp-post-card__desc" :data-covered="covered || undefined" :aria-hidden="covered || undefined">{{ post.description }}</p>
 
     <div v-if="tags.length" class="wp-post-card__tags">
       <span v-for="t in tags.slice(0, 4)" :key="t" class="wp-chip">{{ t }}</span>
@@ -213,6 +225,7 @@ const samples = computed(() => (props.post.samples ?? []).filter((v) => v.trim()
   color: var(--wp-text-muted);
 }
 .wp-post-card__samples-sep { color: var(--wp-text-muted); }
+.wp-post-card__samples[data-covered], .wp-post-card__desc[data-covered] { filter: blur(6px); user-select: none; }
 .wp-post-card__tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .wp-post-card__tags .wp-chip { padding: 2px 8px; font-size: 11px; }
 .wp-post-card__foot {
