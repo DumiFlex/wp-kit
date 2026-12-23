@@ -61,15 +61,15 @@ describe("covered content in the other pieces", () => {
     expect(w.findAll(".wp-image-grid__empty")).toHaveLength(1);
   });
 
-  it("PostCard names the rating and hides covered words from screen readers and the tooltip", () => {
-    const post = { slug: "a/b", kind: "module" as const, stars: 0, downloads: 0, updatedAt: "2026-12-01T00:00:00Z", description: "words", samples: ["one"] };
+  it("PostCard names the rating and hides covered words from screen readers", () => {
+    const post = { slug: "a/b", kind: "module" as const, stars: 0, downloads: 0, description: "words", preview: { rows: [{ text: "one" }], total: 1 } };
     const chip = (rating: "sfw" | "suggestive" | "nsfw") => mount(PostCard, { props: { post: { ...post, rating } } }).text();
     expect(chip("sfw")).not.toContain("Safe");
     expect(chip("suggestive")).toContain("Suggestive");
     expect(chip("nsfw")).toContain("Explicit");
     const w = mount(PostCard, { props: { post, covered: true } });
     expect(w.get(".wp-post-card__desc").attributes("aria-hidden")).toBe("true");
-    expect(w.get(".wp-post-card__samples").attributes("title")).toBeUndefined();
+    expect(w.get(".wp-post-card__inside").attributes("aria-hidden")).toBe("true");
   });
 });
 

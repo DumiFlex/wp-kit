@@ -409,7 +409,7 @@ html[data-wp-look="editorial"] .wp-post-card {
   border-radius: 0;
 }
 html[data-wp-look="editorial"] .wp-post-card:hover { transform: none; box-shadow: none; }
-html[data-wp-look="editorial"] .wp-post-card__slug { font-family: var(--wp-font-head, var(--wp-font)); font-size: 16px; }
-html[data-wp-look="compact"] .wp-post-card { padding: 12px 14px; gap: 8px; }
+html[data-wp-look="editorial"] .wp-post-card__title { font-family: var(--wp-font-head, var(--wp-font)); }
+html[data-wp-look="compact"] .wp-post-card__body { padding: 10px 12px; gap: 4px; }
 html[data-wp-look="tui"] .wp-post-card { border-color: var(--wp-border-strong); background: transparent; }
 html[data-wp-look="tui"] .wp-post-card:hover { transform: none; box-shadow: none; background: var(--wp-bg-2); }
