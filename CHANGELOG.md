@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.30.0](https://github.com/DumiFlex/wp-kit/compare/v0.29.0...v0.30.0) (2026-12-24)
+
+
+### Features
+
+* **post-card:** shared ComfyUI workflows as a type ([#243](https://github.com/DumiFlex/wp-kit/issues/243)) ([b675d51](https://github.com/DumiFlex/wp-kit/commit/b675d5191a45741144520d587fab7f1e8f7b598c))
+
+
+### Bug Fixes
+
+* **modal:** keep the side padding of a window's head and body on phones ([#244](https://github.com/DumiFlex/wp-kit/issues/244)) ([5a5159d](https://github.com/DumiFlex/wp-kit/commit/5a5159d9488a7ad41eabce243d04c6867f71b5bc))
+
 ## [0.29.0](https://github.com/DumiFlex/wp-kit/compare/v0.28.0...v0.29.0) (2026-12-23)
 
 
