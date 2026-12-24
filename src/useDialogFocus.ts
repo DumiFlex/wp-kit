@@ -7,7 +7,7 @@
 import { nextTick, onBeforeUnmount, watch, type Ref } from "vue";
 
 export const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), '
-  + 'textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+  + 'textarea:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
 export function focusablesIn(root: HTMLElement | null): HTMLElement[] {
   return Array.from(root?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])

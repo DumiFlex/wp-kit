@@ -313,8 +313,13 @@ export const KIT_ENTRIES: KitEntry[] = [
     instead: "Two text boxes next to each other, or colour alone marking the change.",
   },
   {
+    id: "clip-thumb", name: "ClipThumb", group: "display", file: "src/ClipThumb.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["community"],
+    use: "A short video in a list: its still with a badge and the length. It plays, silent and on repeat, while the pointer rests on it (or while `active`), loads nothing before that and stays still for people who ask for less motion. Put it in a button that opens the Lightbox, which has the controls and the sound. ImageGrid and PostCard draw it for a picture with a `clip`.",
+    instead: "A <video autoplay> per tile, or a GIF.",
+  },
+  {
     id: "image-grid", name: "ImageGrid", group: "display", file: "src/ImageGrid.vue", surfaces: ["manager", "canvas", "community"], usedBy: [],
-    use: "A grid of image tiles that fills its width: run outputs, frames, community previews. A click opens the Lightbox; selectable puts a check box on each tile with v-model:selected holding the ids. A tile without a src shimmers while it loads; one with a cover stays blurred until Show.",
+    use: "A grid of image tiles that fills its width: run outputs, frames, community previews. A click opens the Lightbox; selectable puts a check box on each tile with v-model:selected holding the ids. A tile without a src shimmers while it loads; one with a cover stays blurred until Show, and one with a clip plays while pointed at.",
     instead: "A flex wrap of <img> tags with its own zoom overlay.",
   },
   {
@@ -461,7 +466,7 @@ export const KIT_ENTRIES: KitEntry[] = [
   },
   {
     id: "lightbox", name: "Lightbox", group: "overlays", file: "src/Lightbox.vue", surfaces: ["manager", "canvas", "community"], usedBy: ["extension"],
-    use: "One image full screen over a dimmed page: arrows or the side buttons step through the rest, Escape or the close button shuts it and focus goes back. Built on ModalShell, so keys inside never reach ComfyUI. zoom shows each picture in WpImageZoom, keeping the level and the spot as you step. ImageGrid opens it for you.",
+    use: "One image full screen over a dimmed page: arrows or the side buttons step through the rest, Escape or the close button shuts it and focus goes back. Built on ModalShell, so keys inside never reach ComfyUI. zoom shows each picture in WpImageZoom, keeping the level and the spot as you step. A picture with a clip plays that video with its controls, silent until someone turns the sound on. ImageGrid opens it for you.",
     instead: "A fixed-position <img> with its own Escape listener (DocImage's zoom).",
   },
   // Bigger pieces
