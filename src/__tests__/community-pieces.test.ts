@@ -31,6 +31,7 @@ describe("kind colour", () => {
     expect(kindColour("wildcard")).toBe("var(--wp-kind-wildcard)");
     expect(kindColour("fixed_values")).toBe("var(--wp-kind-fixed)");
     expect(kindColour("bundle")).toBe("var(--wp-bundle-default)");
+    expect(kindColour(itemType("workflow"))).toBe("var(--wp-info)");
   });
 });
 
@@ -86,6 +87,14 @@ describe("PostCard", () => {
     expect(rules[0]?.text()).toBe("if $mood is calm, $light becomes soft");
     expect(rules[1]?.text()).toBe("otherwise $light becomes hard");
     expect(inside("constraint", [{ name: "knight", rel: "exclude", text: "wand" }]).find("li").text()).toBe("knight never with wand");
+  });
+
+  it("names a workflow's node types without icons and counts its nodes", () => {
+    const w = card({ kind: "workflow", preview: { rows: [{ text: "KSampler" }, { text: "WP Context" }], total: 14 } });
+    expect(w.get(".wp-post-card__type").text()).toBe("Workflow");
+    expect(w.get(".wp-post-card__holds").text()).toBe("14 nodes");
+    expect(w.findAll(".wp-post-card__row").map((r) => r.text())).toEqual(["KSampler", "WP Context"]);
+    expect(w.find(".wp-post-card__row i").exists()).toBe(false);
   });
 
   it("lists a bundle's items with their icons", () => {

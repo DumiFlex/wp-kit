@@ -14,6 +14,7 @@ import type { Rating } from "./rating";
  *    `text` what it does
  *  - constraint: `name` and `text` are the two sides, `rel` the rule's mode
  *  - bundle: `text` is an item's name, `type` its type
+ *  - workflow: `text` is a node's type, most used first
  */
 export interface PostPreviewRow {
   text: string;
@@ -24,7 +25,8 @@ export interface PostPreviewRow {
 
 export interface PostPreview {
   rows: PostPreviewRow[];
-  /** How many there are in all: options, values, variables, rules or items. */
+  /** How many there are in all: options, values, variables, rules, items or
+   *  nodes (of a workflow, whose rows name each type once). */
   total: number;
   /** A bundle's items by type, e.g. `{ wildcard: 3, constraint: 1 }`. */
   counts?: Record<string, number> | undefined;
@@ -42,7 +44,7 @@ export interface PostCardData {
   /** `owner/name`: the author, and the title when there is none. */
   slug: string;
   title?: string | null | undefined;
-  kind: "module" | "bundle";
+  kind: "module" | "bundle" | "workflow";
   subtype?: ItemType | null | undefined;
   description?: string | undefined;
   avatarUrl?: string | null | undefined;
@@ -65,6 +67,7 @@ const TYPE_LABEL: Record<ItemType, string> = {
   derivation: "Derivation",
   constraint: "Constraint",
   bundle: "Bundle",
+  workflow: "Workflow",
 };
 export function typeLabel(type: ItemType): string {
   return TYPE_LABEL[type];
@@ -84,6 +87,7 @@ const HOLDS: Record<ItemType, [one: string, many: string]> = {
   derivation: ["rule", "rules"],
   constraint: ["rule", "rules"],
   bundle: ["item", "items"],
+  workflow: ["node", "nodes"],
 };
 const some = (n: number, [one, many]: [string, string]): string => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
