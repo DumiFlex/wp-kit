@@ -67,7 +67,7 @@ Node 22+ and pnpm 9. The site lives in `site/` (outside `src/`, so it never ship
 
 ## Versions and releases
 
-Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:` …); the `pr-title` check enforces it. Work goes into `dev` by squash-merged PRs. Merging `dev` into `main` ships: release-please opens a release PR with the next version and `CHANGELOG.md`, it merges itself once CI passes, and the `vX.Y.Z` tag it makes stages that version on npm. While the kit is below 1.0, a `feat` bumps the minor version and a `fix` the patch.
+Commits and PR titles follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `refactor:` …); the `pr-title` check enforces it. Work goes into `dev` by squash-merged PRs. Merging `dev` into `main` ships: release-please opens a release PR with the next version, it merges itself once CI passes and `## Unreleased` in `CHANGELOG.md` has notes, and the `vX.Y.Z` tag it makes stages that version on npm. Write what users of the kit will notice under `## Unreleased` in the PR that makes the change. The whole flow is in [docs/RELEASING.md](docs/RELEASING.md), the same in all DumiFlex repositories. While the kit is below 1.0, a `feat` bumps the minor version and a `fix` the patch.
 
 ## License
 

@@ -36,6 +36,8 @@ export interface PostPicture {
   /** The small picture, or a blurred copy of it when `covered`. */
   src: string;
   alt?: string | undefined;
+  /** The short video `src` is a still of. */
+  clip?: { src: string; seconds?: number | undefined } | undefined;
   /** Shown blurred: the viewer hasn't asked for pictures of this rating. */
   covered?: boolean | undefined;
 }

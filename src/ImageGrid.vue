@@ -16,6 +16,9 @@
  * tiny copy, so the real one isn't loaded) with a Show button, and the
  * Lightbox skips it. `reveal` says which one was asked for; drop its `cover`.
  *
+ * A picture with a `clip` is a short video: the tile plays it while pointed at
+ * (ClipThumb) and the Lightbox has its controls; `src` and `thumb` are its still.
+ *
  * `aspect="auto"` keeps each picture's own shape, `columns` fixes the column
  * count and `hint` puts a magnifier on a tile under the pointer, so one
  * screenshot that opens full size is `<ImageGrid :images="[shot]" aspect="auto"
@@ -27,6 +30,8 @@ import Icon from "./Icon.vue";
 import Skeleton from "./Skeleton.vue";
 import Checkbox from "./Checkbox.vue";
 import SensitiveCover from "./SensitiveCover.vue";
+import ClipThumb from "./ClipThumb.vue";
+import type { LightboxImage } from "./Lightbox.vue";
 
 export interface GridImage {
   id: string;
@@ -34,6 +39,8 @@ export interface GridImage {
   alt: string;
   thumb?: string;
   caption?: string;
+  /** The video this is a still of. */
+  clip?: { src: string; seconds?: number | undefined } | undefined;
   /** Blurred until revealed: what it is ("Suggestive picture") and a tiny copy to blur. */
   cover?: { label: string; src?: string | undefined } | undefined;
 }
@@ -69,7 +76,13 @@ const open = ref(false);
 const at = ref(0);
 /** Only the images that can be shown: not a tile still loading, not a covered one. */
 const ready = computed(() => props.images.map((img, i) => ({ img, i })).filter(({ img }) => !!img.src && !img.cover));
-const shots = computed(() => ready.value.map(({ img }) => ({ src: img.src, alt: img.alt, caption: img.caption })));
+const shots = computed<LightboxImage[]>(() => ready.value.map(({ img }) => ({ src: img.src, alt: img.alt, caption: img.caption, clip: img.clip?.src })));
+/** The tile the keyboard is on: its clip plays as under a pointer. */
+const focused = ref<string | null>(null);
+
+function onFocus(ev: FocusEvent, id: string): void {
+  if (ev.target instanceof HTMLElement && ev.target.matches(":focus-visible")) focused.value = id;
+}
 
 function show(i: number): void {
   const img = props.images[i];
@@ -121,8 +134,19 @@ function toggle(id: string, on: boolean): void {
         :aria-disabled="!img.src || undefined"
         :data-loading="!img.src || undefined"
         @click="show(i)"
+        @focus="onFocus($event, img.id)"
+        @blur="focused = null"
       >
-        <img v-if="img.thumb || img.src" class="wp-image-grid__img" :src="img.thumb || img.src" alt="" loading="lazy" @error="emit('error', i)">
+        <ClipThumb
+          v-if="img.clip && (img.thumb || img.src)"
+          class="wp-image-grid__img"
+          :poster="img.thumb || img.src"
+          :src="img.clip.src"
+          :seconds="img.clip.seconds"
+          :active="focused === img.id"
+          @error="emit('error', i)"
+        />
+        <img v-else-if="img.thumb || img.src" class="wp-image-grid__img" :src="img.thumb || img.src" alt="" loading="lazy" @error="emit('error', i)">
         <Skeleton v-else class="wp-image-grid__empty" shape="block" width="100%" height="100%" />
         <span v-if="hint && img.src" class="wp-image-grid__hint" aria-hidden="true"><Icon name="search-plus" :size="12" /></span>
       </button>

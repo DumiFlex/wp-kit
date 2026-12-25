@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New piece `ClipThumb`: the still of a short video with a badge and its length. It plays, silent, while the pointer rests on it.
+- `ImageGrid` and `PostCard` show a picture that has a `clip` this way, and `Lightbox` plays the clip with the browser's controls.
+
 ## [0.30.0](https://github.com/DumiFlex/wp-kit/compare/v0.29.0...v0.30.0) (2026-12-24)
 
 

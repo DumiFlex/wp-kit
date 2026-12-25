@@ -22,6 +22,8 @@ The Vue 3 component kit shared by the Wildcard Pipeline extension (DumiFlex/Comf
 
 ## Workflow
 
+- `docs/RELEASING.md` is the guide for branches, versions, notes, releases and npm, the same in all DumiFlex repositories (a change to it goes into all of them).
+- Release notes are written by hand: one plain bullet per change that users of the kit notice, under `## Unreleased` in `CHANGELOG.md`, in the same PR. An empty section holds the release back.
 - Branches `feat/x`, `fix/x`, `docs/x`, `refactor/x`, `chore/x`, `test/x` off `dev`; PRs into `dev`, squash-merged. The PR title is the commit release-please reads, so it must be a Conventional Commit.
 - `dev` → `main` by a plain merge ships a release (release-please PR merges itself; tag `vX.Y.Z`; main syncs back into dev).
 - Before pushing: `pnpm lint && pnpm typecheck && pnpm test && pnpm site:build && pnpm check-package`.
