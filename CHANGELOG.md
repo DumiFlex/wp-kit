@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.31.0 — 2026-12-25
+
 - New piece `ClipThumb`: the still of a short video with a badge and its length. It plays, silent, while the pointer rests on it.
 - `ImageGrid` and `PostCard` show a picture that has a `clip` this way, and `Lightbox` plays the clip with the browser's controls.
 
