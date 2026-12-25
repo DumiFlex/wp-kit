@@ -11,6 +11,9 @@
  * by its own `covered`: hand it the small blurred copy as `src`, since a blur
  * drawn here only hides what the browser has loaded.
  *
+ * A picture with a `clip` is the still of a short video, which plays silently
+ * while the pointer rests on it; a covered one never does.
+ *
  * The whole card is one link. It renders an `<a>` by default; pass the app's
  * router link as `as` (and its `to`) so the kit never imports a router:
  *
@@ -24,6 +27,7 @@
 import { computed, type Component } from "vue";
 import Avatar from "./Avatar.vue";
 import Chip from "./Chip.vue";
+import ClipThumb from "./ClipThumb.vue";
 import Icon from "./Icon.vue";
 import { itemType, kindColour, kindIcon, moduleSubtype } from "./kind-colour";
 import { postSummary, postTitle, relationWords, typeLabel, type PostCardData } from "./post-card";
@@ -70,7 +74,8 @@ function rowColour(rowType: string | undefined): string | undefined {
   >
     <div v-if="pictures.length" class="wp-post-card__pics">
       <span v-for="(p, i) in pictures" :key="i" class="wp-post-card__pic" :data-covered="p.covered || undefined">
-        <img :src="p.src" :alt="p.covered ? '' : (p.alt ?? '')" loading="lazy" decoding="async">
+        <ClipThumb v-if="p.clip && !p.covered" :poster="p.src" :src="p.clip.src" :seconds="p.clip.seconds" :alt="p.alt" />
+        <img v-else :src="p.src" :alt="p.covered ? '' : (p.alt ?? '')" loading="lazy" decoding="async">
         <Icon v-if="p.covered" class="wp-post-card__pic-off" name="eye-slash" :size="14" />
       </span>
     </div>
@@ -169,7 +174,7 @@ function rowColour(rowType: string | undefined): string | undefined {
 
 .wp-post-card__pics { display: flex; flex: none; gap: 2px; height: 112px; }
 .wp-post-card__pic { position: relative; flex: 1; min-width: 0; overflow: hidden; background: var(--wp-bg-3); }
-.wp-post-card__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.wp-post-card__pic > * { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
 /* The blurred copy is a few pixels wide: grown past the edges so its rim
    doesn't show. */
 .wp-post-card__pic[data-covered] img { filter: blur(8px); transform: scale(1.15); }

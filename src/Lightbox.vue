@@ -9,6 +9,9 @@
  *   <Lightbox v-model:open="open" v-model:index="at" :images="shots" />
  *   <Lightbox v-model:open="open" :images="frames" zoom />
  *
+ * A picture with a `clip` plays that video instead, with the browser's controls.
+ * It starts silent; once someone turns the sound on, the next clips keep it.
+ *
  * `zoom` shows each picture in WpImageZoom (Fit / 100% / 200%, wheel, drag,
  * + − 0 1 2 keys); the level and the spot carry over as you step, so you
  * can compare the same part of every frame.
@@ -18,9 +21,16 @@ import ModalShell from "./ModalShell.vue";
 import WpImageZoom from "./WpImageZoom.vue";
 import Button from "./Button.vue";
 import Skeleton from "./Skeleton.vue";
+import { wantsLessMotion } from "./clip";
 import { focusablesIn } from "./useDialogFocus";
 
-export interface LightboxImage { src: string; alt: string; caption?: string | undefined }
+export interface LightboxImage {
+  src: string;
+  alt: string;
+  caption?: string | undefined;
+  /** The video `src` is a still of. */
+  clip?: string | undefined;
+}
 
 const props = withDefaults(defineProps<{
   open: boolean;
@@ -34,6 +44,10 @@ const props = withDefaults(defineProps<{
 
 /** The zoom level, kept across images while the viewer is open. */
 const level = ref<number | null>(null);
+
+/** Sound is off until someone turns it on, then stays as they left it. */
+const muted = ref(true);
+const volume = ref(1);
 
 const emit = defineEmits<{
   (e: "update:open", v: boolean): void;
@@ -54,11 +68,34 @@ function go(dir: 1 | -1): void {
   emit("update:index", (at.value + dir + count.value) % count.value);
 }
 
+function keepSound(ev: Event): void {
+  if (!(ev.target instanceof HTMLVideoElement)) return;
+  muted.value = ev.target.muted;
+  volume.value = ev.target.volume;
+}
+
+/** `muted` in a template only sets the starting value, and there is no
+    attribute for the volume at all. */
+function startClip(ev: Event): void {
+  if (!(ev.target instanceof HTMLVideoElement)) return;
+  ev.target.volume = volume.value;
+  ev.target.muted = muted.value;
+}
+
 function close(): void {
   emit("update:open", false);
 }
 
 function onKey(ev: KeyboardEvent): void {
+  // Space on the viewer itself plays and pauses; on the video the browser does that.
+  if (ev.key === " " && ev.target === panelEl.value) {
+    const video = panelEl.value?.querySelector("video");
+    if (video) {
+      ev.preventDefault();
+      if (video.paused) void video.play(); else video.pause();
+      return;
+    }
+  }
   if (ev.key === "ArrowLeft") { ev.preventDefault(); go(-1); }
   else if (ev.key === "ArrowRight") { ev.preventDefault(); go(1); }
   else if (ev.key === "Home" && count.value) { ev.preventDefault(); emit("update:index", 0); }
@@ -113,6 +150,21 @@ watch(() => props.open, async (v, was) => {
       <figure v-if="image" class="wp-lightbox__figure" :data-zoom="zoom || undefined" @click.self="close">
         <!-- An image with no src yet (still rendering): its shape, not an empty frame. -->
         <Skeleton v-if="!image.src" class="wp-lightbox__loading" shape="block" width="min(70vw, 640px)" height="min(60vh, 480px)" label="Still loading" />
+        <video
+          v-else-if="image.clip"
+          :key="image.clip"
+          class="wp-lightbox__img"
+          :src="image.clip"
+          :poster="image.src"
+          :aria-label="image.alt"
+          :muted="muted"
+          :autoplay="!wantsLessMotion()"
+          controls
+          loop
+          playsinline
+          @loadedmetadata="startClip"
+          @volumechange="keepSound"
+        />
         <WpImageZoom v-else-if="zoom" v-model:zoom="level" class="wp-lightbox__zoom" :src="image.src" :alt="image.alt" size="md" minimap />
         <img v-else class="wp-lightbox__img" :src="image.src" :alt="image.alt">
         <figcaption v-if="image.caption" class="wp-lightbox__caption">{{ image.caption }}</figcaption>
