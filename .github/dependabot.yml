@@ -1,7 +1,4 @@
-# Weekly dependency updates, grouped so they arrive as a few PRs. Feature work
-# lands on `dev`, so updates target it too. The kit ships no runtime
-# dependencies (vue and primeicons are peers), so these only touch the tools
-# it is linted, tested and shown with.
+# Dependabot, set up the same way in all DumiFlex repositories: docs/RELEASING.md, Dependabot.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,26 +6,36 @@ updates:
     target-branch: dev
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+      day: monday
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build
       include: scope
     groups:
-      development:
+      minor-and-patch:
         update-types: [minor, patch]
-    # The Node types follow the Node version the repo runs on (.node-version),
-    # so a new major is bumped by hand together with it.
+      # These only work in the same version.
+      vitest:
+        patterns: [vitest, '@vitest/*']
+        update-types: [major]
     ignore:
-      - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
+      # Follows the Node version we run on, raised together with it.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # typescript-eslint stops at TypeScript 6.0 (its peerDependencies).
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: /
     target-branch: dev
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: ci
     groups:
       actions:
-        patterns: ["*"]
+        patterns: ['*']
