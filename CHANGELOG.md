@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The `SupportLinks` example on the kit site shows Ko-fi instead of Buy Me a Coffee.
+
 ## 0.31.0 — 2026-12-25
 
 - New piece `ClipThumb`: the still of a short video with a badge and its length. It plays, silent, while the pointer rests on it.
